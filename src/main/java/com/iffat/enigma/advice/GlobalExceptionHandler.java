@@ -1,6 +1,7 @@
 package com.iffat.enigma.advice;
 
 import com.iffat.enigma.dto.ApiResponse;
+import com.iffat.enigma.exception.MerchantNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -35,6 +36,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.builder()
 						.errors(errorMessage.contains("Duplicate") ? getFieldErrorDuplicate(errorMessage): errorMessage)
+						.build());
+	}
+
+	@ExceptionHandler(MerchantNotFoundException.class)
+	public ResponseEntity<ApiResponse<?>> merchantNotFoundException(MerchantNotFoundException exception) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body(ApiResponse.builder()
+						.errors(exception.getMessage())
 						.build());
 	}
 
