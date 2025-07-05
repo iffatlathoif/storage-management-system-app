@@ -17,7 +17,8 @@ CREATE TABLE stalls
     merchant_id CHAR(36)     NOT NULL,
     name        VARCHAR(100) NOT NULL,
     size        ENUM ('SMALL','LARGE'),
-    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (merchant_id) REFERENCES merchants (id)
 ) ENGINE InnoDB;
 
 -- Lokasi Penitipan
@@ -45,7 +46,6 @@ CREATE TABLE storage_transactions
     FOREIGN KEY (stall_id) REFERENCES stalls (id),
     FOREIGN KEY (storage_location_id) REFERENCES storage_locations (id),
     CONSTRAINT unique_stall_overlap UNIQUE (stall_id, start_date, end_date)
-
 ) ENGINE InnoDB;
 
 -- Pembayaran
@@ -53,12 +53,11 @@ CREATE TABLE payments
 (
     id                      CHAR(36) PRIMARY KEY,
     storage_transactions_id CHAR(36)       NOT NULL,
-    merchant_id             CHAR(36)       NOT NULL,
-    stall_id                CHAR(36)       NOT NULL,
     amount                  DECIMAL(10, 2) NOT NULL,
     payment_date            TIMESTAMP,
     status                  enum ('PENDING','LUNAS','GAGAL'),
     payment_method          enum ('TUNAI','QRIS','TRANSFER'),
+    created_at              TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (storage_transactions_id) REFERENCES storage_transactions (id)
 #     CONSTRAINT unique_payment_per_transaction UNIQUE (storage_transactions_id)
 );
