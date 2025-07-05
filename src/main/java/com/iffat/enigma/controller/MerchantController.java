@@ -1,5 +1,6 @@
 package com.iffat.enigma.controller;
 
+import com.iffat.enigma.dto.ApiResponse;
 import com.iffat.enigma.dto.MerchantRequest;
 import com.iffat.enigma.dto.MerchantResponse;
 import com.iffat.enigma.service.MerchantService;
@@ -20,9 +21,11 @@ public class MerchantController {
 	private final MerchantService merchantService;
 
 	@PostMapping
-	public ResponseEntity<MerchantResponse> createMerchant(@Valid @RequestBody MerchantRequest request) {
+	public ResponseEntity<ApiResponse<MerchantResponse>> createMerchant(@Valid @RequestBody MerchantRequest request) {
 		MerchantResponse merchantResponse = merchantService.create(request);
 		return ResponseEntity.status(HttpStatus.CREATED)
-				.body(merchantResponse);
+				.body(ApiResponse.<MerchantResponse>builder()
+						.data(merchantResponse)
+						.build());
 	}
 }

@@ -1,0 +1,46 @@
+package com.iffat.enigma.advice;
+
+import com.iffat.enigma.dto.ApiResponse;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+	@Override
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		List<FieldError> fieldErrors = exception.getBindingResult().getFieldErrors();
+		String fieldMessage = fieldErrors.stream().map(FieldError::getDefaultMessage).collect(Collectors.joining(", "));
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(ApiResponse.builder()
+						.errors(fieldMessage)
+						.build());
+	}
+
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<ApiResponse<?>> dataIntegrityViolationException(DataIntegrityViolationException exception) {
+		String errorMessage = exception.getMessage();
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(ApiResponse.builder()
+						.errors(errorMessage.contains("Duplicate") ? getFieldErrorDuplicate(errorMessage): errorMessage)
+						.build());
+	}
+
+	private String getFieldErrorDuplicate(String message) {
+		int startMessage = message.indexOf("[") + 1;
+		int endMessage = message.indexOf("]");
+		return message.substring(startMessage, endMessage);
+	}
+}
