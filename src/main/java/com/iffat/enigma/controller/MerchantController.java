@@ -8,10 +8,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -24,6 +23,24 @@ public class MerchantController {
 	public ResponseEntity<ApiResponse<MerchantResponse>> createMerchant(@Valid @RequestBody MerchantRequest request) {
 		MerchantResponse merchantResponse = merchantService.create(request);
 		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(ApiResponse.<MerchantResponse>builder()
+						.data(merchantResponse)
+						.build());
+	}
+
+	@GetMapping
+	public ResponseEntity<ApiResponse<List<MerchantResponse>>> getAllMerchant() {
+		List<MerchantResponse> merchantResponses = merchantService.getAllMerchants();
+		return ResponseEntity.status(HttpStatus.OK)
+				.body(ApiResponse.<List<MerchantResponse>>builder()
+						.data(merchantResponses)
+						.build());
+	}
+
+	@GetMapping("{id}")
+	public ResponseEntity<ApiResponse<MerchantResponse>> getMerchantById(@PathVariable("id") String id) {
+		MerchantResponse merchantResponse = merchantService.getMerchantById(id);
+		return ResponseEntity.status(HttpStatus.OK)
 				.body(ApiResponse.<MerchantResponse>builder()
 						.data(merchantResponse)
 						.build());
