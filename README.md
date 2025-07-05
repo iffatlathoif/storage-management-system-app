@@ -1,128 +1,72 @@
-# elimination-task-individu-java
+# Sistem Informasi Penitipan Gerobak Dagang dengan Pembayaran Bulanan
+## Latar Belakang
+Sebuah koperasi di perkotaan menyediakan layanan penitipan gerobak bagi para pedagang kaki lima. Para pedagang dapat menitipkan gerobaknya di berbagai lokasi penitipan dengan biaya bulanan tertentu yang ditentukan berdasarkan ukuran gerobak. Pihak koperasi ingin membangun sebuah sistem backend untuk mengelola data pedagang, gerobak, lokasi penitipan, transaksi penitipan, dan pembayaran.
+## Tujuan
+Anda diminta untuk membangun sistem backend (API dan database) dari aplikasi penitipan gerobak dagang, mulai dari desain basis data hingga pembuatan endpoint API untuk mengelola data dan proses bisnis.
+Fitur Utama Sistem
+1. Manajemen Pedagang
+   -  Menambahkan data pedagang baru
+   -  Melihat daftar dan detail pedagang
+2. Manajemen Gerobak
+   -  Mendaftarkan gerobak baru milik pedagang
+   -  Gerobak memiliki ukuran: kecil atau besar
+3. Manajemen Lokasi Penitipan
+   -  Lokasi penitipan memiliki kapasitas maksimum
+   -  Lokasi menyimpan informasi jam operasional
+4. Transaksi Penitipan
+   -  Penitipan dilakukan berdasarkan periode tanggal (minimal satu bulan)
+   -  Gerobak tidak boleh dititipkan di lebih dari satu lokasi secara bersamaan
+   -  Sistem harus menghitung biaya penitipan otomatis berdasarkan ukuran dan lama penitipan:
+   -  Gerobak kecil: Rp 200.000 per bulan
+   -  Gerobak besar: Rp 300.000 per bulan
+5. Pembayaran
+   -  Setiap transaksi penitipan harus dibayar
+   -  Sistem harus mencatat metode pembayaran dan statusnya:
+   -  Metode: tunai, transfer, qris
+   -  Status: pending, lunas, gagal
+6. Laporan dan Statistik
+   -  Riwayat penitipan dan pembayaran per pedagang
+   -  Laporan pendapatan bulanan
+   -  Jumlah gerobak aktif yang sedang dititipkan
+   -  Informasi kapasitas dan ketersediaan lokasi penitipan
 
-## Getting started
+## Tugas Anda
+###  Desain Database Relasional
+Buat desain skema database relasional dengan minimal tabel berikut:
+1.	pedagang
+2.	gerobak
+3.	lokasi_penitipan
+4.	transaksi_penitipan
+5.	pembayaran
+6.	admin (untuk login dan pengelolaan sistem) Desain harus menyertakan: 
+      - Primary key dan foreign key
+      - Tipe data yang sesuai
+      - Constraint validasi (contoh: NOT NULL, ENUM, UNIQUE)
+### Rancang dan Buat RESTful API
+> Bangun minimal 12 endpoint API yang mencakup:
+Endpoint Input
+1. Menambahkan data pedagang
+2.	Mendaftarkan gerobak 
+3. Menambahkan lokasi penitipan 
+4. Membuat transaksi penitipan 
+5. Mencatat pembayaran
+> Endpoint Output
+1. Melihat semua pedagang, gerobak, dan lokasi 
+2. Melihat riwayat penitipan per pedagang 
+3. Melihat status pembayaran 
+4. Melihat laporan pendapatan per bulan
+> Logika Bisnis yang Harus Diimplementasikan
+1. Tidak boleh menitipkan gerobak pada tanggal yang sama di dua tempat berbeda 
+2. Sistem harus memvalidasi kapasitas maksimum lokasi penitipan 
+3. Sistem menghitung biaya berdasarkan ukuran gerobak dan jumlah bulan penitipan 
+4. Pembayaran harus bisa dicatat dan dicek statusnya
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it
-easy? [Use the template at the bottom](#editing-this-readme)!
+> Autentikasi dan Keamanan (Opsional + Nilai Tambahan)
+1. Tambahkan sistem login admin menggunakan JWT 
+2. Buat middleware untuk membatasi akses ke endpoint tertentu
+> Contoh Studi Kasus 
+- Seorang pedagang bernama Ibu Siti memiliki dua gerobak (1 besar dan 1 kecil). Ia menitipkan gerobak kecilnya selama 2 bulan di lokasi A. Biaya yang harus dibayar adalah 2 x 200.000 = Rp 400.000. Pembayaran dilakukan secara transfer dan berhasil (status: lunas). Ia ingin mencetak riwayat penitipan dan pembayaran gerobaknya dari dashboard koperasi.
+________________________________________
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file)
-  or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line)
-  or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://git.enigmacamp.com/enigma-20/muhamad-iffatullathoif-/elimination-task-individu-java.git
-git branch -M master
-git push -uf origin master
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://git.enigmacamp.com/enigma-20/muhamad-iffatullathoif-/elimination-task-individu-java/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to
-structure it however you want - this is just a starting point!). Thank you
-to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are
-suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long
-is better than too short. If you think your README is too long, consider utilizing another form of documentation rather
-than cutting out information.
-
-## Name
-
-Choose a self-explaining name for your project.
-
-## Description
-
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be
-unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your
-project, this is a good place to list differentiating factors.
-
-## Badges
-
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the
-project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see
-GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew.
-However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing
-specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a
-specific context like a particular programming language version or operating system or has dependencies that have to be
-installed manually, also add a Requirements subsection.
-
-## Usage
-
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of
-usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably
-include in the README.
-
-## Support
-
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address,
-etc.
-
-## Roadmap
-
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started.
-Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps
-explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce
-the likelihood that the changes inadvertently break something. Having instructions for running tests is especially
-helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-
-Show your appreciation to those who have contributed to the project.
-
-## License
-
-For open source projects, say how it is licensed.
-
-## Project status
-
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has
-slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or
-owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Push di gitlab Enigma masing-masing dengan nama repo elimination-task-individu-java
