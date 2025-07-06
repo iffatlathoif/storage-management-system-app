@@ -7,6 +7,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -35,7 +36,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		String errorMessage = exception.getMessage();
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.builder()
-						.errors(errorMessage.contains("Duplicate") ? getFieldErrorDuplicate(errorMessage): errorMessage)
+						.errors(errorMessage.contains("Duplicate") ? getFieldErrorDuplicate(errorMessage) : errorMessage)
 						.build());
 	}
 
@@ -44,6 +45,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
 				.body(ApiResponse.builder()
 						.errors(exception.getMessage())
+						.build());
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(ApiResponse.builder()
+						.errors(ex.getMessage().contains("Size") ? "Allowed values are: [SMALL, LARGE]" : ex.getMessage())
 						.build());
 	}
 
