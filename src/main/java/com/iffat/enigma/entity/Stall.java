@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 public class Stall {
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)
+	@Column(columnDefinition = "char(36)")
 	private String id;
 	private String name;
 	@Enumerated(EnumType.STRING)

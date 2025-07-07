@@ -1,14 +1,12 @@
 package com.iffat.enigma.mapper;
 
-import com.iffat.enigma.dto.MerchantRequest;
-import com.iffat.enigma.dto.MerchantResponse;
-import com.iffat.enigma.dto.StallRequest;
-import com.iffat.enigma.dto.StallResponse;
+import com.iffat.enigma.dto.*;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.entity.Stall;
+import com.iffat.enigma.entity.StorageLocation;
 
 public class EntityDtoMapper {
-
+	// Merchant
 	public static Merchant toEntity(MerchantRequest merchantRequest) {
 		return Merchant.builder()
 				.name(merchantRequest.getName())
@@ -34,6 +32,7 @@ public class EntityDtoMapper {
 				.build();
 	}
 
+	// Stall
 	public static Stall toEntity(StallRequest stallRequest, Merchant merchant) {
 		return Stall.builder()
 				.name(stallRequest.getName())
@@ -48,6 +47,27 @@ public class EntityDtoMapper {
 				.name(stall.getName())
 				.size(stall.getSize())
 				.createdAt(stall.getCreatedAt())
+				.build();
+	}
+
+	// Storage Location
+	public static StorageLocation toEntity(StorageLocationRequest request) {
+		return StorageLocation.builder()
+				.name(request.getName())
+				.capacity(request.getCapacity())
+				.openTime(request.getOpenTime())
+				.closeTime(request.getCloseTime())
+				.build();
+	}
+
+	public static StorageLocationResponse toDto(StorageLocation storageLocation) {
+		return StorageLocationResponse.builder()
+				.id(storageLocation.getId())
+				.name(storageLocation.getName())
+				.capacity(storageLocation.getCapacity())
+				.openTime(storageLocation.getOpenTime())
+				.closeTime(storageLocation.getCloseTime())
+				.createdAt(storageLocation.getCreatedAt())
 				.build();
 	}
 }

@@ -1,5 +1,6 @@
 package com.iffat.enigma.advice;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.iffat.enigma.dto.ApiResponse;
 import com.iffat.enigma.exception.MerchantNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -52,8 +54,39 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.builder()
-						.errors(ex.getMessage().contains("Size") ? "Allowed values are: [SMALL, LARGE]" : ex.getMessage())
+						.errors(getInvalidFormatMessageException(ex))
 						.build());
+	}
+
+	private String getInvalidFormatMessageException(HttpMessageNotReadableException exception) {
+		String message = exception.getMessage();
+
+		Throwable cause = exception.getCause();
+		if (cause instanceof InvalidFormatException invalidFormatException) {
+			Class<?> targetType = invalidFormatException.getTargetType();
+			Object value = invalidFormatException.getValue();
+			if (targetType.isEnum()) {
+				message = "Invalid enum value: '" + value + "'. Allowed: " + String.join(", ", getEnumValues(targetType));
+			}
+			if (targetType.equals(LocalTime.class)) {
+				message = "Invalid time format: '" + value + "'. Expected format: HH:mm (e.g., 09:30)";
+			}
+		}
+		return message;
+	}
+
+	/**
+	 * Mengambil nilai enumConstant dari enumType kemudian di masukan ke dalam array of string
+	 * @param enumType
+	 * @return array of string dari enum yang salah yang terjadi invalidFormatException
+	 */
+	private String[] getEnumValues(Class<?> enumType) {
+		Object[] constants = enumType.getEnumConstants();
+		String[] names = new String[constants.length];
+		for (int i = 0; i < constants.length; i++) {
+			names[i] = constants[i].toString();
+		}
+		return names;
 	}
 
 	private String getFieldErrorDuplicate(String message) {

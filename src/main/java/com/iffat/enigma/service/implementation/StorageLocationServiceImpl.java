@@ -1,0 +1,27 @@
+package com.iffat.enigma.service.implementation;
+
+import com.iffat.enigma.dto.StorageLocationRequest;
+import com.iffat.enigma.dto.StorageLocationResponse;
+import com.iffat.enigma.entity.StorageLocation;
+import com.iffat.enigma.mapper.EntityDtoMapper;
+import com.iffat.enigma.repository.StorageLocationRepository;
+import com.iffat.enigma.service.StorageLocationService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+
+@Service
+@RequiredArgsConstructor
+public class StorageLocationServiceImpl implements StorageLocationService {
+
+	private final StorageLocationRepository storageLocationRepository;
+
+	@Override
+	public StorageLocationResponse createStorageLocation(StorageLocationRequest request) {
+		StorageLocation storageLocation = EntityDtoMapper.toEntity(request);
+		storageLocation.setCreatedAt(LocalDateTime.now());
+		StorageLocation savedStorageLocation = storageLocationRepository.save(storageLocation);
+		return EntityDtoMapper.toDto(savedStorageLocation);
+	}
+}
