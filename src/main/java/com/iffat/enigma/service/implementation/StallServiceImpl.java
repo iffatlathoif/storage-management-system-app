@@ -5,8 +5,8 @@ import com.iffat.enigma.dto.StallRequest;
 import com.iffat.enigma.dto.StallResponse;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.entity.Stall;
+import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.mapper.EntityDtoMapper;
-import com.iffat.enigma.repository.MerchantRepository;
 import com.iffat.enigma.repository.StallRepository;
 import com.iffat.enigma.service.MerchantService;
 import com.iffat.enigma.service.StallService;
@@ -33,5 +33,12 @@ public class StallServiceImpl implements StallService {
 		Stall savedStall = stallRepository.save(stall);
 
 		return EntityDtoMapper.toDto(savedStall);
+	}
+
+	@Override
+	public StallResponse getStallById(String stallId) {
+		Stall stall = stallRepository.findById(stallId)
+				.orElseThrow(() -> new ApiNotFoundException(stallId, "Stall"));
+		return EntityDtoMapper.toDto(stall);
 	}
 }

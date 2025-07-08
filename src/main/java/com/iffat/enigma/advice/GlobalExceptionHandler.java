@@ -2,7 +2,8 @@ package com.iffat.enigma.advice;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.iffat.enigma.dto.ApiResponse;
-import com.iffat.enigma.exception.MerchantNotFoundException;
+import com.iffat.enigma.exception.ApiNotFoundException;
+import com.iffat.enigma.exception.MinimumOneMonthPeriodException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -42,8 +43,24 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 						.build());
 	}
 
-	@ExceptionHandler(MerchantNotFoundException.class)
-	public ResponseEntity<ApiResponse<?>> merchantNotFoundException(MerchantNotFoundException exception) {
+	@ExceptionHandler(MinimumOneMonthPeriodException.class)
+	public ResponseEntity<ApiResponse<?>> minimumOneMonthPeriodException(MinimumOneMonthPeriodException exception) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(ApiResponse.builder()
+						.errors(exception.getMessage())
+						.build());
+	}
+
+	@ExceptionHandler(Exception.class)
+	public ResponseEntity<ApiResponse<?>> exception(Exception exception) {
+		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+				.body(ApiResponse.builder()
+						.errors(exception.getMessage())
+						.build());
+	}
+
+	@ExceptionHandler(ApiNotFoundException.class)
+	public ResponseEntity<ApiResponse<?>> merchantNotFoundException(ApiNotFoundException exception) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
 				.body(ApiResponse.builder()
 						.errors(exception.getMessage())

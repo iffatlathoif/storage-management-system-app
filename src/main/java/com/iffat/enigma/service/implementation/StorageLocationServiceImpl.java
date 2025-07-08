@@ -3,6 +3,7 @@ package com.iffat.enigma.service.implementation;
 import com.iffat.enigma.dto.StorageLocationRequest;
 import com.iffat.enigma.dto.StorageLocationResponse;
 import com.iffat.enigma.entity.StorageLocation;
+import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.mapper.EntityDtoMapper;
 import com.iffat.enigma.repository.StorageLocationRepository;
 import com.iffat.enigma.service.StorageLocationService;
@@ -23,5 +24,12 @@ public class StorageLocationServiceImpl implements StorageLocationService {
 		storageLocation.setCreatedAt(LocalDateTime.now());
 		StorageLocation savedStorageLocation = storageLocationRepository.save(storageLocation);
 		return EntityDtoMapper.toDto(savedStorageLocation);
+	}
+
+	@Override
+	public StorageLocationResponse getStorageLocationById(String storageLocationId) {
+		StorageLocation storageLocation = storageLocationRepository.findById(storageLocationId)
+				.orElseThrow(() -> new ApiNotFoundException(storageLocationId, "Storage Location"));
+		return EntityDtoMapper.toDto(storageLocation);
 	}
 }

@@ -5,4 +5,5 @@ import com.iffat.enigma.dto.StorageLocationResponse;
 
 public interface StorageLocationService {
 	StorageLocationResponse createStorageLocation(StorageLocationRequest request);
+	StorageLocationResponse getStorageLocationById(String storageLocationId);
 }

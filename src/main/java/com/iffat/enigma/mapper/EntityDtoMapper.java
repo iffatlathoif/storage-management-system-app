@@ -4,6 +4,7 @@ import com.iffat.enigma.dto.*;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.entity.Stall;
 import com.iffat.enigma.entity.StorageLocation;
+import com.iffat.enigma.entity.StorageTransaction;
 
 public class EntityDtoMapper {
 	// Merchant
@@ -41,12 +42,25 @@ public class EntityDtoMapper {
 				.build();
 	}
 
+	public static Stall toEntity(StallResponse stallResponse) {
+		Merchant merchant = toEntity(stallResponse.getMerchantResponse());
+		return Stall.builder()
+				.id(stallResponse.getId())
+				.name(stallResponse.getName())
+				.size(stallResponse.getSize())
+				.createdAt(stallResponse.getCreatedAt())
+				.merchant(merchant)
+				.build();
+	}
+
 	public static StallResponse toDto(Stall stall) {
+		MerchantResponse merchantResponse = toDto(stall.getMerchant());
 		return StallResponse.builder()
 				.id(stall.getId())
 				.name(stall.getName())
 				.size(stall.getSize())
 				.createdAt(stall.getCreatedAt())
+				.merchantResponse(merchantResponse)
 				.build();
 	}
 
@@ -60,6 +74,17 @@ public class EntityDtoMapper {
 				.build();
 	}
 
+	public static StorageLocation toEntity(StorageLocationResponse StorageLocationResponse) {
+		return StorageLocation.builder()
+				.id(StorageLocationResponse.getId())
+				.name(StorageLocationResponse.getName())
+				.capacity(StorageLocationResponse.getCapacity())
+				.openTime(StorageLocationResponse.getOpenTime())
+				.closeTime(StorageLocationResponse.getCloseTime())
+				.createdAt(StorageLocationResponse.getCreatedAt())
+				.build();
+	}
+
 	public static StorageLocationResponse toDto(StorageLocation storageLocation) {
 		return StorageLocationResponse.builder()
 				.id(storageLocation.getId())
@@ -68,6 +93,37 @@ public class EntityDtoMapper {
 				.openTime(storageLocation.getOpenTime())
 				.closeTime(storageLocation.getCloseTime())
 				.createdAt(storageLocation.getCreatedAt())
+				.build();
+	}
+
+	public static StorageTransaction toEntity(StorageTransactionRequest request) {
+		return StorageTransaction.builder()
+				.startDate(request.getStartDate())
+				.endDate(request.getEndDate())
+				.build();
+	}
+
+	public static StorageTransaction toEntity(StorageTransactionRequest request, StallResponse stallResponse, StorageLocationResponse storageLocationResponse) {
+		Stall stall = EntityDtoMapper.toEntity(stallResponse);
+		StorageLocation storageLocation = EntityDtoMapper.toEntity(storageLocationResponse);
+		return StorageTransaction.builder()
+				.startDate(request.getStartDate())
+				.endDate(request.getEndDate())
+				.stall(stall)
+				.storageLocation(storageLocation)
+				.build();
+	}
+
+	public static StorageTransactionResponse toDto(StorageTransaction storageTransaction, StallResponse stallResponse, StorageLocationResponse storageLocationResponse) {
+		return StorageTransactionResponse.builder()
+				.id(storageTransaction.getId())
+				.startDate(storageTransaction.getStartDate())
+				.endDate(storageTransaction.getEndDate())
+				.stall(stallResponse)
+				.storageLocation(storageLocationResponse)
+				.monthlyPrice(storageTransaction.getMonthlyPrice())
+				.totalPrice(storageTransaction.getTotalPrice())
+				.createdAt(storageTransaction.getCreatedAt())
 				.build();
 	}
 }

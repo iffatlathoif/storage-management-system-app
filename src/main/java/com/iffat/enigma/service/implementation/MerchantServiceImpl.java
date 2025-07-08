@@ -3,7 +3,7 @@ package com.iffat.enigma.service.implementation;
 import com.iffat.enigma.dto.MerchantRequest;
 import com.iffat.enigma.dto.MerchantResponse;
 import com.iffat.enigma.entity.Merchant;
-import com.iffat.enigma.exception.MerchantNotFoundException;
+import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.mapper.EntityDtoMapper;
 import com.iffat.enigma.repository.MerchantRepository;
 import com.iffat.enigma.service.MerchantService;
@@ -38,7 +38,8 @@ public class MerchantServiceImpl implements MerchantService {
 
 	@Override
 	public MerchantResponse getMerchantById(String id) {
-		Merchant merchant = merchantRepository.findById(id).orElseThrow(() -> new MerchantNotFoundException(id));
+		Merchant merchant = merchantRepository.findById(id)
+				.orElseThrow(() -> new ApiNotFoundException(id, "Merchant"));
 		return EntityDtoMapper.toDto(merchant);
 	}
 }
