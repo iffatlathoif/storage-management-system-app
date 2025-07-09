@@ -1,10 +1,7 @@
 package com.iffat.enigma.mapper;
 
 import com.iffat.enigma.dto.*;
-import com.iffat.enigma.entity.Merchant;
-import com.iffat.enigma.entity.Stall;
-import com.iffat.enigma.entity.StorageLocation;
-import com.iffat.enigma.entity.StorageTransaction;
+import com.iffat.enigma.entity.*;
 
 public class EntityDtoMapper {
 	// Merchant
@@ -98,12 +95,12 @@ public class EntityDtoMapper {
 
 	public static StorageTransaction toEntity(StorageTransactionRequest request) {
 		return StorageTransaction.builder()
-				.startDate(request.getStartDate())
-				.endDate(request.getEndDate())
+//				.startDate(request.getStartDate())
+//				.endDate(request.getEndDate())
 				.build();
 	}
 
-	public static StorageTransaction toEntity(StorageTransactionRequest request, StallResponse stallResponse, StorageLocationResponse storageLocationResponse) {
+	public static StorageTransaction toEntity(StorageTransactionDetailsRequest request, StallResponse stallResponse, StorageLocationResponse storageLocationResponse) {
 		Stall stall = EntityDtoMapper.toEntity(stallResponse);
 		StorageLocation storageLocation = EntityDtoMapper.toEntity(storageLocationResponse);
 		return StorageTransaction.builder()
@@ -124,6 +121,17 @@ public class EntityDtoMapper {
 				.monthlyPrice(storageTransaction.getMonthlyPrice())
 				.totalPrice(storageTransaction.getTotalPrice())
 				.createdAt(storageTransaction.getCreatedAt())
+				.build();
+	}
+
+	public static PaymentResponse toDto(Payment payment) {
+		return PaymentResponse.builder()
+				.id(payment.getId())
+				.amount(payment.getAmount())
+				.paymentDate(payment.getPaymentDate())
+				.status(payment.getStatus())
+				.paymentMethod(payment.getPaymentMethod())
+				.createdAt(payment.getCreatedAt())
 				.build();
 	}
 }

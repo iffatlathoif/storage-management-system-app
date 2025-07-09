@@ -55,8 +55,10 @@ CREATE TABLE payments
     storage_transactions_id CHAR(36)       NOT NULL,
     amount                  DECIMAL(10, 2) NOT NULL,
     payment_date            TIMESTAMP,
-    status                  enum ('PENDING','LUNAS','GAGAL'),
-    payment_method          enum ('TUNAI','QRIS','TRANSFER'),
+#     status                  enum ('PENDING','LUNAS','GAGAL'),
+    status                  enum ('PENDING','PAID','FAILED'),
+#     payment_method          enum ('TUNAI','QRIS','TRANSFER'),
+    payment_method          enum ('CASH','QRIS','TRANSFER'),
     created_at              TIMESTAMP      NOT NULL,
     FOREIGN KEY (storage_transactions_id) REFERENCES storage_transactions (id)
 #     CONSTRAINT unique_payment_per_transaction UNIQUE (storage_transactions_id)
