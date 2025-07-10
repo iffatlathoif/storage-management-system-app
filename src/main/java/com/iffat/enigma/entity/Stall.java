@@ -26,4 +26,14 @@ public class Stall {
 	@ManyToOne
 	@JoinColumn(name = "merchant_id")
 	private Merchant merchant;
+
+	@Override
+	public String toString() {
+		return "Stall{" +
+				"id='" + id + '\'' +
+				", name='" + name + '\'' +
+				", size=" + size +
+				", createdAt=" + createdAt +
+				'}';
+	}
 }

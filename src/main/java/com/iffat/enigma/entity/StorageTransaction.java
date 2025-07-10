@@ -1,5 +1,6 @@
 package com.iffat.enigma.entity;
 
+import com.iffat.enigma.enumeration.Status;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -28,6 +29,8 @@ public class StorageTransaction {
 	private BigDecimal monthlyPrice;
 	@Column(name = "total_price")
 	private BigDecimal totalPrice;
+	@Enumerated(EnumType.STRING)
+	private Status status;
 	@Column(name = "created_at")
 	private LocalDateTime createdAt;
 

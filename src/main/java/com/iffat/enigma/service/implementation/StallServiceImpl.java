@@ -38,7 +38,7 @@ public class StallServiceImpl implements StallService {
 	@Override
 	public StallResponse getStallById(String stallId) {
 		Stall stall = stallRepository.findById(stallId)
-				.orElseThrow(() -> new ApiNotFoundException(stallId, "Stall"));
+				.orElseThrow(() -> new ApiNotFoundException(stallId, "id", "Stall"));
 		return EntityDtoMapper.toDto(stall);
 	}
 }

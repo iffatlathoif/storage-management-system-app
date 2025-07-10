@@ -4,6 +4,7 @@ import com.iffat.enigma.dto.*;
 import com.iffat.enigma.entity.Payment;
 import com.iffat.enigma.entity.StorageTransaction;
 import com.iffat.enigma.enumeration.Status;
+import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.exception.MinimumOneMonthPeriodException;
 import com.iffat.enigma.mapper.EntityDtoMapper;
 import com.iffat.enigma.repository.StorageTransactionRepository;
@@ -20,8 +21,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -54,18 +53,24 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 		storageTransaction.setMonthlyPrice(monthlyPrice);
 		storageTransaction.setTotalPrice(totalPrice);
 		storageTransaction.setCreatedAt(LocalDateTime.now());
+		storageTransaction.setStatus(Status.PENDING);
 		StorageTransaction savedStorageTransaction = storageTransactionRepository.save(storageTransaction);
 
-		PaymentResponse paymentDto = createPayment(request, totalPrice, savedStorageTransaction);
+		PaymentResponse paymentDto = createPayment(savedStorageTransaction);
 		return EntityDtoMapper.toDto(savedStorageTransaction, stallResponse, storageLocationResponse, paymentDto);
 	}
 
-	private PaymentResponse createPayment(StorageTransactionRequest request, BigDecimal totalPrice, StorageTransaction savedStorageTransaction) {
+	@Override
+	public StorageTransactionResponse getTransactionById(String transactionId) {
+		StorageTransaction transaction = storageTransactionRepository.findById(transactionId).orElseThrow(() -> new ApiNotFoundException("Storage Transaction","id" , transactionId));
+		return EntityDtoMapper.toDto(transaction);
+	}
+
+	private PaymentResponse createPayment(StorageTransaction savedStorageTransaction) {
 		Payment payment = Payment.builder()
-				.amount(totalPrice)
+				.amount(savedStorageTransaction.getTotalPrice())
 				.paymentDate(LocalDateTime.now())
 				.status(Status.PENDING)
-				.paymentMethod(request.getPaymentMethod())
 				.createdAt(LocalDateTime.now())
 				.storageTransaction(savedStorageTransaction)
 				.build();

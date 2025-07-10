@@ -16,5 +16,4 @@ public class StorageTransactionRequest {
 	private String storageLocationId;
 	private LocalDate startDate;
 	private LocalDate endDate;
-	private PaymentMethod paymentMethod;
 }

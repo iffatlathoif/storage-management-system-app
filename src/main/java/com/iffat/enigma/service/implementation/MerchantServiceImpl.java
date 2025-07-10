@@ -39,7 +39,7 @@ public class MerchantServiceImpl implements MerchantService {
 	@Override
 	public MerchantResponse getMerchantById(String id) {
 		Merchant merchant = merchantRepository.findById(id)
-				.orElseThrow(() -> new ApiNotFoundException(id, "Merchant"));
+				.orElseThrow(() -> new ApiNotFoundException(id, "id", "Merchant"));
 		return EntityDtoMapper.toDto(merchant);
 	}
 }

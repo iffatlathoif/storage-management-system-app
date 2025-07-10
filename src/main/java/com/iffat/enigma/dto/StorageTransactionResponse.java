@@ -1,5 +1,6 @@
 package com.iffat.enigma.dto;
 
+import com.iffat.enigma.enumeration.Status;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -18,6 +19,7 @@ public class StorageTransactionResponse {
 	private LocalDate endDate;
 	private BigDecimal monthlyPrice;
 	private BigDecimal totalPrice;
+	private Status status;
 	private StallResponse stall;
 	private StorageLocationResponse location;
 	private PaymentResponse payment;

@@ -111,17 +111,46 @@ public class EntityDtoMapper {
 				.build();
 	}
 
+		public static StorageTransaction toEntity(StorageTransactionResponse storageTransactionResponse) {
+		return StorageTransaction.builder()
+				.id(storageTransactionResponse.getTransactionId())
+				.startDate(storageTransactionResponse.getStartDate())
+				.endDate(storageTransactionResponse.getEndDate())
+				.monthlyPrice(storageTransactionResponse.getMonthlyPrice())
+				.totalPrice(storageTransactionResponse.getTotalPrice())
+				.status(storageTransactionResponse.getStatus())
+				.stall(EntityDtoMapper.toEntity(storageTransactionResponse.getStall()))
+				.storageLocation(EntityDtoMapper.toEntity(storageTransactionResponse.getLocation()))
+				.createdAt(storageTransactionResponse.getCreatedAt())
+				.build();
+	}
+
 	public static StorageTransactionResponse toDto(StorageTransaction storageTransaction, StallResponse stallResponse, StorageLocationResponse storageLocationResponse, PaymentResponse paymentResponse) {
 		return StorageTransactionResponse.builder()
 				.transactionId(storageTransaction.getId())
 				.startDate(storageTransaction.getStartDate())
 				.endDate(storageTransaction.getEndDate())
+				.monthlyPrice(storageTransaction.getMonthlyPrice())
+				.totalPrice(storageTransaction.getTotalPrice())
+				.status(storageTransaction.getStatus())
 				.stall(stallResponse)
 				.location(storageLocationResponse)
 				.payment(paymentResponse)
+				.createdAt(storageTransaction.getCreatedAt())
+				.build();
+	}
+
+	public static StorageTransactionResponse toDto(StorageTransaction storageTransaction) {
+		return StorageTransactionResponse.builder()
+				.transactionId(storageTransaction.getId())
+				.startDate(storageTransaction.getStartDate())
+				.endDate(storageTransaction.getEndDate())
 				.monthlyPrice(storageTransaction.getMonthlyPrice())
 				.totalPrice(storageTransaction.getTotalPrice())
+				.status(storageTransaction.getStatus())
 				.createdAt(storageTransaction.getCreatedAt())
+				.stall(EntityDtoMapper.toDto(storageTransaction.getStall()))
+				.location(EntityDtoMapper.toDto(storageTransaction.getStorageLocation()))
 				.build();
 	}
 

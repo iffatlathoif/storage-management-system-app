@@ -42,6 +42,7 @@ CREATE TABLE storage_transactions
     end_date            DATE           NOT NULL,
     monthly_price       DECIMAL(10, 2) NOT NULL,
     total_price         DECIMAL(10, 2) NOT NULL,
+    status              enum ('PENDING','PAID','FAILED'),
     created_at          TIMESTAMP      NOT NULL,
     FOREIGN KEY (stall_id) REFERENCES stalls (id),
     FOREIGN KEY (storage_location_id) REFERENCES storage_locations (id),
@@ -58,7 +59,7 @@ CREATE TABLE payments
 #     status                  enum ('PENDING','LUNAS','GAGAL'),
     status                  enum ('PENDING','PAID','FAILED'),
 #     payment_method          enum ('TUNAI','QRIS','TRANSFER'),
-    payment_method          enum ('CASH','QRIS','TRANSFER'),
+    payment_method          enum ('CASH','QRIS','TRANSFER') DEFAULT NULL,
     created_at              TIMESTAMP      NOT NULL,
     FOREIGN KEY (storage_transactions_id) REFERENCES storage_transactions (id)
 #     CONSTRAINT unique_payment_per_transaction UNIQUE (storage_transactions_id)

@@ -29,7 +29,7 @@ public class StorageLocationServiceImpl implements StorageLocationService {
 	@Override
 	public StorageLocationResponse getStorageLocationById(String storageLocationId) {
 		StorageLocation storageLocation = storageLocationRepository.findById(storageLocationId)
-				.orElseThrow(() -> new ApiNotFoundException(storageLocationId, "Storage Location"));
+				.orElseThrow(() -> new ApiNotFoundException(storageLocationId, "id", "Storage Location"));
 		return EntityDtoMapper.toDto(storageLocation);
 	}
 }
