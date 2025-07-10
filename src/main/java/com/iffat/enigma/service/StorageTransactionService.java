@@ -4,5 +4,5 @@ import com.iffat.enigma.dto.StorageTransactionRequest;
 import com.iffat.enigma.dto.StorageTransactionResponse;
 
 public interface StorageTransactionService {
-	StorageTransactionResponse createTransaction(StorageTransactionRequest request);
+	StorageTransactionResponse createPaymentForStorageTransaction(StorageTransactionRequest request);
 }

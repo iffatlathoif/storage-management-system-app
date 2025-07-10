@@ -35,52 +35,41 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 
 	@Transactional
 	@Override
-	public StorageTransactionResponse createTransaction(StorageTransactionRequest request) {
-		List<StorageTransaction> storageTransactions = new ArrayList<>();
-		request.getStorageTransactions().forEach(requestDto -> {
-			StallResponse stallResponse = stallService.getStallById(requestDto.getStallId());
-			StorageLocationResponse storageLocationResponse = storageLocationService.getStorageLocationById(requestDto.getStorageLocationId());
+	public StorageTransactionResponse createPaymentForStorageTransaction(StorageTransactionRequest request) {
+		StallResponse stallResponse = stallService.getStallById(request.getStallId());
+		StorageLocationResponse storageLocationResponse = storageLocationService.getStorageLocationById(request.getStorageLocationId());
 
-			StorageTransaction storageTransaction = EntityDtoMapper.toEntity(requestDto, stallResponse, storageLocationResponse);
-			if (!isValidRangeDate(storageTransaction.getStartDate(), storageTransaction.getEndDate())) {
-				throw new MinimumOneMonthPeriodException();
-			}
+		StorageTransaction storageTransaction = EntityDtoMapper.toEntity(request, stallResponse, storageLocationResponse);
+		LocalDate startDate = storageTransaction.getStartDate();
+		LocalDate endDate = storageTransaction.getEndDate();
+		if (!isValidRangeDate(startDate, endDate)) {
+			throw new MinimumOneMonthPeriodException();
+		}
 
-			String price = stallResponse.getSize().getPrice();
-			int months = Period.between(storageTransaction.getStartDate(), storageTransaction.getEndDate()).getMonths();
-			BigDecimal monthlyPrice = new BigDecimal(price);
-			BigDecimal totalPrice = new BigDecimal(months).multiply(monthlyPrice);
+		String price = stallResponse.getSize().getPrice();
+		int months = Period.between(startDate, endDate).getMonths();
+		BigDecimal monthlyPrice = new BigDecimal(price);
+		BigDecimal totalPrice = new BigDecimal(months).multiply(monthlyPrice);
 
-			storageTransaction.setMonthlyPrice(monthlyPrice);
-			storageTransaction.setTotalPrice(totalPrice);
-			storageTransaction.setCreatedAt(LocalDateTime.now());
-			storageTransactions.add(storageTransaction);
-		});
+		storageTransaction.setMonthlyPrice(monthlyPrice);
+		storageTransaction.setTotalPrice(totalPrice);
+		storageTransaction.setCreatedAt(LocalDateTime.now());
+		StorageTransaction savedStorageTransaction = storageTransactionRepository.save(storageTransaction);
 
-		List<StorageTransaction> savedStorageTransactions = storageTransactionRepository.saveAll(storageTransactions);
-		BigDecimal totalPrice = calculateTotalPrice(savedStorageTransactions);
-		String id = savedStorageTransactions.stream().map(StorageTransaction::getId).findFirst().get();
+		PaymentResponse paymentDto = createPayment(request, totalPrice, savedStorageTransaction);
+		return EntityDtoMapper.toDto(savedStorageTransaction, stallResponse, storageLocationResponse, paymentDto);
+	}
 
-		// set payment setelah save storage transaction
+	private PaymentResponse createPayment(StorageTransactionRequest request, BigDecimal totalPrice, StorageTransaction savedStorageTransaction) {
 		Payment payment = Payment.builder()
 				.amount(totalPrice)
 				.paymentDate(LocalDateTime.now())
 				.status(Status.PENDING)
 				.paymentMethod(request.getPaymentMethod())
 				.createdAt(LocalDateTime.now())
-				.storageTransaction(StorageTransaction.builder().id(id).build())
+				.storageTransaction(savedStorageTransaction)
 				.build();
-		PaymentResponse paymentResponse = paymentService.createPayment(payment);
-//		return EntityDtoMapper.toDto(savedStorageTransactions, stallResponse, storageLocationResponse);
-		return null;
-	}
-
-	private static BigDecimal calculateTotalPrice(List<StorageTransaction> savedStorageTransactions) {
-		BigDecimal totalPrice = BigDecimal.ZERO;
-		for (StorageTransaction savedStorageTransaction : savedStorageTransactions) {
-			totalPrice = totalPrice.add(savedStorageTransaction.getTotalPrice());
-		}
-		return totalPrice;
+		return paymentService.createPayment(payment);
 	}
 
 	/**

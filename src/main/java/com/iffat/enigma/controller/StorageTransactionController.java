@@ -21,8 +21,8 @@ public class StorageTransactionController {
 	private final StorageTransactionService storageTransactionService;
 
 	@PostMapping
-	public ResponseEntity<ApiResponse<StorageTransactionResponse>> createTransaction(@Valid @RequestBody StorageTransactionRequest request) {
-		StorageTransactionResponse storageTransactionResponse = storageTransactionService.createTransaction(request);
+	public ResponseEntity<ApiResponse<StorageTransactionResponse>> createPaymentForStorageTransaction(@Valid @RequestBody StorageTransactionRequest request) {
+		StorageTransactionResponse storageTransactionResponse = storageTransactionService.createPaymentForStorageTransaction(request);
 		return ResponseEntity.status(HttpStatus.CREATED)
 				.body(ApiResponse.<StorageTransactionResponse>builder()
 						.data(storageTransactionResponse)

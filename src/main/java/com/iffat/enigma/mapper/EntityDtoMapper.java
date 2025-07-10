@@ -100,7 +100,7 @@ public class EntityDtoMapper {
 				.build();
 	}
 
-	public static StorageTransaction toEntity(StorageTransactionDetailsRequest request, StallResponse stallResponse, StorageLocationResponse storageLocationResponse) {
+	public static StorageTransaction toEntity(StorageTransactionRequest request, StallResponse stallResponse, StorageLocationResponse storageLocationResponse) {
 		Stall stall = EntityDtoMapper.toEntity(stallResponse);
 		StorageLocation storageLocation = EntityDtoMapper.toEntity(storageLocationResponse);
 		return StorageTransaction.builder()
@@ -111,13 +111,14 @@ public class EntityDtoMapper {
 				.build();
 	}
 
-	public static StorageTransactionResponse toDto(StorageTransaction storageTransaction, StallResponse stallResponse, StorageLocationResponse storageLocationResponse) {
+	public static StorageTransactionResponse toDto(StorageTransaction storageTransaction, StallResponse stallResponse, StorageLocationResponse storageLocationResponse, PaymentResponse paymentResponse) {
 		return StorageTransactionResponse.builder()
-				.id(storageTransaction.getId())
+				.transactionId(storageTransaction.getId())
 				.startDate(storageTransaction.getStartDate())
 				.endDate(storageTransaction.getEndDate())
 				.stall(stallResponse)
-				.storageLocation(storageLocationResponse)
+				.location(storageLocationResponse)
+				.payment(paymentResponse)
 				.monthlyPrice(storageTransaction.getMonthlyPrice())
 				.totalPrice(storageTransaction.getTotalPrice())
 				.createdAt(storageTransaction.getCreatedAt())

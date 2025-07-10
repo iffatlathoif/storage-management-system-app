@@ -12,6 +12,9 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class StorageTransactionRequest {
-	private List<StorageTransactionDetailsRequest> storageTransactions;
+	private String stallId;
+	private String storageLocationId;
+	private LocalDate startDate;
+	private LocalDate endDate;
 	private PaymentMethod paymentMethod;
 }

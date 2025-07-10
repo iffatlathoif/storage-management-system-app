@@ -5,6 +5,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -12,12 +13,13 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Builder
 public class StorageTransactionResponse {
-	private String id;
+	private String transactionId;
 	private LocalDate startDate;
 	private LocalDate endDate;
 	private BigDecimal monthlyPrice;
 	private BigDecimal totalPrice;
-	private LocalDateTime createdAt;
 	private StallResponse stall;
-	private StorageLocationResponse storageLocation;
+	private StorageLocationResponse location;
+	private PaymentResponse payment;
+	private LocalDateTime createdAt;
 }
