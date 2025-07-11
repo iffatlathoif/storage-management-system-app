@@ -21,6 +21,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -64,6 +66,14 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 	public StorageTransactionResponse getTransactionById(String transactionId) {
 		StorageTransaction transaction = storageTransactionRepository.findById(transactionId).orElseThrow(() -> new ApiNotFoundException("Storage Transaction","id" , transactionId));
 		return EntityDtoMapper.toDto(transaction);
+	}
+
+	@Override
+	public List<StorageTransactionResponse> getTransactionByStallIds(List<String> stallIds) {
+		List<StorageTransaction> storageTransactions = storageTransactionRepository.findAllByStallIdIn(stallIds);
+		return storageTransactions.stream()
+				.map(EntityDtoMapper::toDto)
+				.collect(Collectors.toList());
 	}
 
 	private PaymentResponse createPayment(StorageTransaction savedStorageTransaction) {

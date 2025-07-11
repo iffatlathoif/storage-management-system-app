@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -36,9 +38,23 @@ public class StallServiceImpl implements StallService {
 	}
 
 	@Override
+	public List<StallResponse> getAllStall(String merchantId) {
+		List<Stall> stalls = stallRepository.findByMerchantId(merchantId);
+		return stalls.stream().map(EntityDtoMapper::toDto)
+				.collect(Collectors.toList());
+	}
+
+	@Override
 	public StallResponse getStallById(String stallId) {
 		Stall stall = stallRepository.findById(stallId)
 				.orElseThrow(() -> new ApiNotFoundException(stallId, "id", "Stall"));
 		return EntityDtoMapper.toDto(stall);
+	}
+
+	@Override
+	public List<StallResponse> getStallByMerchant(Merchant merchant) {
+		List<Stall> stalls = stallRepository.findByMerchant(merchant);
+		return stalls.stream().map(EntityDtoMapper::toDto)
+				.collect(Collectors.toList());
 	}
 }
