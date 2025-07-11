@@ -1,16 +1,14 @@
 package com.iffat.enigma.controller;
 
 import com.iffat.enigma.dto.ApiResponse;
+import com.iffat.enigma.dto.MonthlyRevenueResponse;
 import com.iffat.enigma.dto.StorageTransactionResponse;
 import com.iffat.enigma.service.ReportService;
 import com.iffat.enigma.service.implementation.ReportServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -27,6 +25,15 @@ public class ReportController {
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(ApiResponse.<List<StorageTransactionResponse>>builder()
 						.data(storageTransactionResponses)
+						.build());
+	}
+
+	@GetMapping("/monthly-revenue")
+	public ResponseEntity<ApiResponse<List<MonthlyRevenueResponse>>> getMonthlyRevenueByYear(@RequestParam("year") String year) {
+		List<MonthlyRevenueResponse> monthlyRevenue = reportService.getMonthlyRevenue(year);
+		return ResponseEntity.status(HttpStatus.OK)
+				.body(ApiResponse.<List<MonthlyRevenueResponse>>builder()
+						.data(monthlyRevenue)
 						.build());
 	}
 }

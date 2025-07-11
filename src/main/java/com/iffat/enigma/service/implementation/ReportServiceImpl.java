@@ -1,19 +1,20 @@
 package com.iffat.enigma.service.implementation;
 
 import com.iffat.enigma.dto.MerchantResponse;
+import com.iffat.enigma.dto.MonthlyRevenueResponse;
 import com.iffat.enigma.dto.StallResponse;
 import com.iffat.enigma.dto.StorageTransactionResponse;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.entity.Stall;
 import com.iffat.enigma.mapper.EntityDtoMapper;
-import com.iffat.enigma.service.MerchantService;
-import com.iffat.enigma.service.ReportService;
-import com.iffat.enigma.service.StallService;
-import com.iffat.enigma.service.StorageTransactionService;
+import com.iffat.enigma.repository.PaymentRepository;
+import com.iffat.enigma.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,6 +26,7 @@ public class ReportServiceImpl implements ReportService {
 	private final MerchantService merchantService;
 	private final StallService stallService;
 	private final StorageTransactionService storageTransactionService;
+	private final PaymentRepository paymentRepository;
 
 	@Override
 	public List<StorageTransactionResponse> getStorageAndPaymentByMerchant(String merchantId) {
@@ -41,5 +43,20 @@ public class ReportServiceImpl implements ReportService {
 				.toList();
 		// Get Transaction By Stall Ids
 		return storageTransactionService.getTransactionByStallIds(stallIds);
+	}
+
+	@Override
+	public List<MonthlyRevenueResponse> getMonthlyRevenue(String year) {
+		List<Object[]> monthlyRevenues = paymentRepository.getMonthlyRevenue(year);
+		List<MonthlyRevenueResponse> monthlyRevenueResponses = new ArrayList<>();
+		monthlyRevenues.forEach(req -> {
+			String month = (String) req[0];
+			BigDecimal totalRevenue = (BigDecimal) req[1];
+			monthlyRevenueResponses.add(MonthlyRevenueResponse.builder()
+					.month(month)
+					.totalRevenue(totalRevenue)
+					.build());
+		});
+		return monthlyRevenueResponses;
 	}
 }
