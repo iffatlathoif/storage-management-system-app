@@ -24,6 +24,7 @@ public class ReportServiceImpl implements ReportService {
 	private final MerchantService merchantService;
 	private final StallService stallService;
 	private final StorageTransactionService storageTransactionService;
+	private final StorageLocationService storageLocationService;
 	private final PaymentRepository paymentRepository;
 
 	@Override
@@ -63,6 +64,19 @@ public class ReportServiceImpl implements ReportService {
 		Long activeStall = storageTransactionService.getActiveStallByStatus(status);
 		return ActiveStallCountResponse.builder()
 				.activeStallCount(activeStall)
+				.build();
+	}
+
+	@Override
+	public LocationCapacityResponse getAvailableCapacityByLocation(String storageLocationId) {
+		StorageLocationResponse locationDto = storageLocationService.getStorageLocationById(storageLocationId);
+		Long availableCapacity = storageTransactionService.getAvailableCapacity(locationDto.getId());
+		return LocationCapacityResponse.builder()
+				.locationId(locationDto.getId())
+				.locationName(locationDto.getName())
+				.totalCapacity(locationDto.getCapacity())
+				.occupied(locationDto.getCapacity() - availableCapacity.intValue())
+				.available(availableCapacity.intValue())
 				.build();
 	}
 }

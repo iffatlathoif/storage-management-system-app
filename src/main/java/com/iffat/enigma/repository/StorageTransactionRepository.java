@@ -12,4 +12,7 @@ public interface StorageTransactionRepository extends JpaRepository<StorageTrans
 	@Query("select count(st) from StorageTransaction st where current date between st.startDate and st.endDate " +
 			"and st.status = ?1")
 	Long findActiveStall(Status status);
+
+	@Query("select count(st) from StorageTransaction st where st.storageLocation.id = ?1 and current date between st.startDate and st.endDate")
+	Long countLocationCapacityAvailable(String storageLocationId);
 }

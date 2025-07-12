@@ -1,9 +1,6 @@
 package com.iffat.enigma.controller;
 
-import com.iffat.enigma.dto.ActiveStallCountResponse;
-import com.iffat.enigma.dto.ApiResponse;
-import com.iffat.enigma.dto.MonthlyRevenueResponse;
-import com.iffat.enigma.dto.StorageTransactionResponse;
+import com.iffat.enigma.dto.*;
 import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.service.ReportService;
 import com.iffat.enigma.service.implementation.ReportServiceImpl;
@@ -46,5 +43,12 @@ public class ReportController {
 				.body(ApiResponse.<ActiveStallCountResponse>builder()
 						.data(activeStallDto)
 						.build());
+	}
+
+	@GetMapping("/storage-location/{storageLocationId}/capacity")
+	public ResponseEntity<LocationCapacityResponse> getCapacityAvailable(@PathVariable String storageLocationId) {
+		LocationCapacityResponse availableCapacityByLocationDto = reportService.getAvailableCapacityByLocation(storageLocationId);
+		return ResponseEntity.status(HttpStatus.OK)
+				.body(availableCapacityByLocationDto);
 	}
 }

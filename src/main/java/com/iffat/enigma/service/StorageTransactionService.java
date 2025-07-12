@@ -12,4 +12,5 @@ public interface StorageTransactionService {
 	StorageTransactionResponse getTransactionById(String transactionId);
 	List<StorageTransactionResponse> getTransactionByStallIds(List<String> stallIds);
 	Long getActiveStallByStatus(Status status);
+	Long getAvailableCapacity(String storageLocationId);
 }

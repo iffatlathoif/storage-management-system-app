@@ -81,6 +81,11 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 		return storageTransactionRepository.findActiveStall(status);
 	}
 
+	@Override
+	public Long getAvailableCapacity(String storageLocationId) {
+		return storageTransactionRepository.countLocationCapacityAvailable(storageLocationId);
+	}
+
 	private PaymentResponse createPayment(StorageTransaction savedStorageTransaction) {
 		Payment payment = Payment.builder()
 				.amount(savedStorageTransaction.getTotalPrice())
