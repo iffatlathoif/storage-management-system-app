@@ -1,10 +1,15 @@
 package com.iffat.enigma.repository;
 
 import com.iffat.enigma.entity.StorageTransaction;
+import com.iffat.enigma.enumeration.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
 public interface StorageTransactionRepository extends JpaRepository<StorageTransaction, String> {
 	List<StorageTransaction> findAllByStallIdIn(List<String> stallIds);
+	@Query("select count(st) from StorageTransaction st where current date between st.startDate and st.endDate " +
+			"and st.status = ?1")
+	Long findActiveStall(Status status);
 }

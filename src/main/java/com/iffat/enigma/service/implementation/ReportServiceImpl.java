@@ -1,11 +1,9 @@
 package com.iffat.enigma.service.implementation;
 
-import com.iffat.enigma.dto.MerchantResponse;
-import com.iffat.enigma.dto.MonthlyRevenueResponse;
-import com.iffat.enigma.dto.StallResponse;
-import com.iffat.enigma.dto.StorageTransactionResponse;
+import com.iffat.enigma.dto.*;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.entity.Stall;
+import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.mapper.EntityDtoMapper;
 import com.iffat.enigma.repository.PaymentRepository;
 import com.iffat.enigma.service.*;
@@ -58,5 +56,13 @@ public class ReportServiceImpl implements ReportService {
 					.build());
 		});
 		return monthlyRevenueResponses;
+	}
+
+	@Override
+	public ActiveStallCountResponse activeStallCountByPaid(Status status) {
+		Long activeStall = storageTransactionService.getActiveStallByStatus(status);
+		return ActiveStallCountResponse.builder()
+				.activeStallCount(activeStall)
+				.build();
 	}
 }

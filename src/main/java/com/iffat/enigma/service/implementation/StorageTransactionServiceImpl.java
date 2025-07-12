@@ -76,6 +76,11 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 				.collect(Collectors.toList());
 	}
 
+	@Override
+	public Long getActiveStallByStatus(Status status) {
+		return storageTransactionRepository.findActiveStall(status);
+	}
+
 	private PaymentResponse createPayment(StorageTransaction savedStorageTransaction) {
 		Payment payment = Payment.builder()
 				.amount(savedStorageTransaction.getTotalPrice())

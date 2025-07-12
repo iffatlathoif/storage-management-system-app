@@ -1,8 +1,10 @@
 package com.iffat.enigma.controller;
 
+import com.iffat.enigma.dto.ActiveStallCountResponse;
 import com.iffat.enigma.dto.ApiResponse;
 import com.iffat.enigma.dto.MonthlyRevenueResponse;
 import com.iffat.enigma.dto.StorageTransactionResponse;
+import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.service.ReportService;
 import com.iffat.enigma.service.implementation.ReportServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +36,15 @@ public class ReportController {
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(ApiResponse.<List<MonthlyRevenueResponse>>builder()
 						.data(monthlyRevenue)
+						.build());
+	}
+
+	@GetMapping("/active-stalls")
+	public ResponseEntity<ApiResponse<ActiveStallCountResponse>> getActiveStall() {
+		ActiveStallCountResponse activeStallDto = reportService.activeStallCountByPaid(Status.PAID);
+		return ResponseEntity.status(HttpStatus.OK)
+				.body(ApiResponse.<ActiveStallCountResponse>builder()
+						.data(activeStallDto)
 						.build());
 	}
 }
