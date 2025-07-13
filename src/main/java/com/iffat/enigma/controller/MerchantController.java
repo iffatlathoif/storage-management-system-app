@@ -3,9 +3,11 @@ package com.iffat.enigma.controller;
 import com.iffat.enigma.dto.ApiResponse;
 import com.iffat.enigma.dto.MerchantRequest;
 import com.iffat.enigma.dto.MerchantResponse;
+import com.iffat.enigma.dto.PagingResponse;
 import com.iffat.enigma.service.MerchantService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,11 +31,20 @@ public class MerchantController {
 	}
 
 	@GetMapping
-	public ResponseEntity<ApiResponse<List<MerchantResponse>>> getAllMerchant() {
-		List<MerchantResponse> merchantResponses = merchantService.getAllMerchants();
+	public ResponseEntity<ApiResponse<List<MerchantResponse>>> getAllMerchant(
+			@RequestParam(value = "page", required = false, defaultValue = "0") int page,
+			@RequestParam(value = "size", required = false, defaultValue = "10") int size) {
+		Page<MerchantResponse> merchantPage = merchantService.getAllMerchants(page, size);
+
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(ApiResponse.<List<MerchantResponse>>builder()
-						.data(merchantResponses)
+						.data(merchantPage.getContent())
+						.paging(PagingResponse.builder()
+								.count(merchantPage.getContent().size())
+								.totalPage(merchantPage.getTotalPages())
+								.page(merchantPage.getNumber())
+								.size(merchantPage.getSize())
+								.build())
 						.build());
 	}
 

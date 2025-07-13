@@ -37,7 +37,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<ApiResponse<?>> dataIntegrityViolationException(DataIntegrityViolationException exception) {
 		String errorMessage = exception.getMessage();
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+		return ResponseEntity.status(HttpStatus.CONFLICT)
 				.body(ApiResponse.builder()
 						.errors(errorMessage.contains("Duplicate") ? getFieldErrorDuplicate(errorMessage) : errorMessage)
 						.build());
