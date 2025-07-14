@@ -1,4 +1,4 @@
-package com.iffat.enigma.dto;
+package com.iffat.enigma.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

@@ -1,9 +1,8 @@
 package com.iffat.enigma.controller;
 
-import com.iffat.enigma.dto.*;
+import com.iffat.enigma.dto.response.*;
 import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.service.ReportService;
-import com.iffat.enigma.service.implementation.ReportServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

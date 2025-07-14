@@ -34,6 +34,7 @@ public class Stall {
 				", name='" + name + '\'' +
 				", size=" + size +
 				", createdAt=" + createdAt +
+				", merchant=" + merchant +
 				'}';
 	}
 }

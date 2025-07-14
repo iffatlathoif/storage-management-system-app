@@ -1,8 +1,8 @@
 package com.iffat.enigma.controller;
 
-import com.iffat.enigma.dto.ApiResponse;
-import com.iffat.enigma.dto.StorageLocationRequest;
-import com.iffat.enigma.dto.StorageLocationResponse;
+import com.iffat.enigma.dto.response.ApiResponse;
+import com.iffat.enigma.dto.request.StorageLocationRequest;
+import com.iffat.enigma.dto.response.StorageLocationResponse;
 import com.iffat.enigma.service.StorageLocationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

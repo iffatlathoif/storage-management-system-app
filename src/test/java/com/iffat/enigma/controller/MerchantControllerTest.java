@@ -85,7 +85,7 @@ class MerchantControllerTest {
 
 	@Order(3)
 	@Test
-	public void testCreateBranchFailedDataDuplicate() throws Exception {
+	public void testCreateMerchantFailedDataDuplicate() throws Exception {
 		Map<String, Object> request = new HashMap<>();
 		request.put("name", Constants.MERCHANT_NAME);
 		request.put("phone", Constants.MERCHANT_PHONE);
@@ -147,4 +147,20 @@ class MerchantControllerTest {
 	}
 
 
+
+	@Test
+	void testGetStallByMerchantId() throws Exception {
+		merchantId = merchantId == null ? Constants.MERCHANT_ID : merchantId;
+		mockMvc.perform(get("/api/v1/merchants/{merchantId}/stalls", merchantId)
+						.contentType(MediaType.APPLICATION_JSON))
+				.andExpectAll(status().isOk())
+				.andDo(result -> {
+					String jsonResponse = result.getResponse().getContentAsString();
+					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<Map<String, Object>>() {
+					});
+					List<Object> data = (List<Object>) mapResponse.get("data");
+					assertNull(mapResponse.get("errors"));
+					assertNotNull(data);
+				});
+	}
 }

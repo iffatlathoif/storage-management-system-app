@@ -1,4 +1,4 @@
-package com.iffat.enigma.dto;
+package com.iffat.enigma.dto.request;
 
 import com.iffat.enigma.enumeration.PaymentMethod;
 import lombok.*;

@@ -1,7 +1,7 @@
 package com.iffat.enigma.service;
 
-import com.iffat.enigma.dto.MerchantRequest;
-import com.iffat.enigma.dto.MerchantResponse;
+import com.iffat.enigma.dto.request.MerchantRequest;
+import com.iffat.enigma.dto.response.MerchantResponse;
 import org.springframework.data.domain.Page;
 
 public interface MerchantService {

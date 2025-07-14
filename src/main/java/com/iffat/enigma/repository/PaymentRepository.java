@@ -1,6 +1,5 @@
 package com.iffat.enigma.repository;
 
-import com.iffat.enigma.dto.MonthlyRevenueResponse;
 import com.iffat.enigma.entity.Payment;
 import com.iffat.enigma.entity.StorageTransaction;
 import org.springframework.data.jpa.repository.JpaRepository;

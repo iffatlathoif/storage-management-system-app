@@ -1,8 +1,8 @@
 package com.iffat.enigma.service.implementation;
 
-import com.iffat.enigma.dto.PaymentRequest;
-import com.iffat.enigma.dto.PaymentResponse;
-import com.iffat.enigma.dto.StorageTransactionResponse;
+import com.iffat.enigma.dto.request.PaymentRequest;
+import com.iffat.enigma.dto.response.PaymentResponse;
+import com.iffat.enigma.dto.response.StorageTransactionResponse;
 import com.iffat.enigma.entity.Payment;
 import com.iffat.enigma.entity.StorageTransaction;
 import com.iffat.enigma.enumeration.Status;

@@ -1,9 +1,9 @@
 package com.iffat.enigma.service;
 
-import com.iffat.enigma.dto.ActiveStallCountResponse;
-import com.iffat.enigma.dto.LocationCapacityResponse;
-import com.iffat.enigma.dto.MonthlyRevenueResponse;
-import com.iffat.enigma.dto.StorageTransactionResponse;
+import com.iffat.enigma.dto.response.ActiveStallCountResponse;
+import com.iffat.enigma.dto.response.LocationCapacityResponse;
+import com.iffat.enigma.dto.response.MonthlyRevenueResponse;
+import com.iffat.enigma.dto.response.StorageTransactionResponse;
 import com.iffat.enigma.enumeration.Status;
 
 import java.util.List;

@@ -1,6 +1,10 @@
 package com.iffat.enigma.mapper;
 
-import com.iffat.enigma.dto.*;
+import com.iffat.enigma.dto.request.MerchantRequest;
+import com.iffat.enigma.dto.request.StallRequest;
+import com.iffat.enigma.dto.request.StorageLocationRequest;
+import com.iffat.enigma.dto.request.StorageTransactionRequest;
+import com.iffat.enigma.dto.response.*;
 import com.iffat.enigma.entity.*;
 
 public class EntityDtoMapper {

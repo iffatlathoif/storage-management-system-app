@@ -1,8 +1,8 @@
 package com.iffat.enigma.controller;
 
-import com.iffat.enigma.dto.ApiResponse;
-import com.iffat.enigma.dto.PaymentRequest;
-import com.iffat.enigma.dto.PaymentResponse;
+import com.iffat.enigma.dto.response.ApiResponse;
+import com.iffat.enigma.dto.request.PaymentRequest;
+import com.iffat.enigma.dto.response.PaymentResponse;
 import com.iffat.enigma.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

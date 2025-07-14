@@ -1,4 +1,4 @@
-package com.iffat.enigma.dto;
+package com.iffat.enigma.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.iffat.enigma.enumeration.Size;

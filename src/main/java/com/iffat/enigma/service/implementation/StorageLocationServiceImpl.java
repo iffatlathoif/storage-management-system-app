@@ -1,7 +1,7 @@
 package com.iffat.enigma.service.implementation;
 
-import com.iffat.enigma.dto.StorageLocationRequest;
-import com.iffat.enigma.dto.StorageLocationResponse;
+import com.iffat.enigma.dto.request.StorageLocationRequest;
+import com.iffat.enigma.dto.response.StorageLocationResponse;
 import com.iffat.enigma.entity.StorageLocation;
 import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.mapper.EntityDtoMapper;

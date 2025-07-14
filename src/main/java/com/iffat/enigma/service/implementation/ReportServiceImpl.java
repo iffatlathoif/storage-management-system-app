@@ -1,6 +1,6 @@
 package com.iffat.enigma.service.implementation;
 
-import com.iffat.enigma.dto.*;
+import com.iffat.enigma.dto.response.*;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.entity.Stall;
 import com.iffat.enigma.enumeration.Status;
@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

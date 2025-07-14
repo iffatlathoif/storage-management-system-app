@@ -1,7 +1,7 @@
 package com.iffat.enigma.service.implementation;
 
-import com.iffat.enigma.dto.MerchantRequest;
-import com.iffat.enigma.dto.MerchantResponse;
+import com.iffat.enigma.dto.request.MerchantRequest;
+import com.iffat.enigma.dto.response.MerchantResponse;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.mapper.EntityDtoMapper;

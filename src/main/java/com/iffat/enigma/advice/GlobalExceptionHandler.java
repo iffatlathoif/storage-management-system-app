@@ -1,7 +1,7 @@
 package com.iffat.enigma.advice;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
-import com.iffat.enigma.dto.ApiResponse;
+import com.iffat.enigma.dto.response.ApiResponse;
 import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.exception.MinimumOneMonthPeriodException;
 import org.springframework.dao.DataIntegrityViolationException;

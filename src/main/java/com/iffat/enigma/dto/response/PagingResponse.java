@@ -1,4 +1,4 @@
-package com.iffat.enigma.dto;
+package com.iffat.enigma.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

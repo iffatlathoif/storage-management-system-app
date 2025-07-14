@@ -1,8 +1,8 @@
 package com.iffat.enigma.controller;
 
-import com.iffat.enigma.dto.ApiResponse;
-import com.iffat.enigma.dto.StorageTransactionRequest;
-import com.iffat.enigma.dto.StorageTransactionResponse;
+import com.iffat.enigma.dto.response.ApiResponse;
+import com.iffat.enigma.dto.request.StorageTransactionRequest;
+import com.iffat.enigma.dto.response.StorageTransactionResponse;
 import com.iffat.enigma.service.StorageTransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
