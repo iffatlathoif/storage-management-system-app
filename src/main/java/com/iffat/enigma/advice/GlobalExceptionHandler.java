@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.iffat.enigma.dto.response.ApiResponse;
 import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.exception.MinimumOneMonthPeriodException;
+import com.iffat.enigma.exception.StallAlreadyStoredException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -45,6 +46,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(MinimumOneMonthPeriodException.class)
 	public ResponseEntity<ApiResponse<?>> minimumOneMonthPeriodException(MinimumOneMonthPeriodException exception) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(ApiResponse.builder()
+						.errors(exception.getMessage())
+						.build());
+	}
+
+	@ExceptionHandler(StallAlreadyStoredException.class)
+	public ResponseEntity<ApiResponse<?>> stallAlreadyStoredException(StallAlreadyStoredException exception) {
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.builder()
 						.errors(exception.getMessage())

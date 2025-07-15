@@ -10,6 +10,7 @@ import com.iffat.enigma.entity.StorageTransaction;
 import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.exception.MinimumOneMonthPeriodException;
+import com.iffat.enigma.exception.StallAlreadyStoredException;
 import com.iffat.enigma.mapper.EntityDtoMapper;
 import com.iffat.enigma.repository.StorageTransactionRepository;
 import com.iffat.enigma.service.PaymentService;
@@ -26,6 +27,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -43,6 +45,11 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 	public StorageTransactionResponse createPaymentForStorageTransaction(StorageTransactionRequest request) {
 		StallResponse stallResponse = stallService.getStallById(request.getStallId());
 		StorageLocationResponse storageLocationResponse = storageLocationService.getStorageLocationById(request.getStorageLocationId());
+
+		Optional<StorageTransaction> storageTransactionDB = storageTransactionRepository.findByStallIdAndActive(stallResponse.getId());
+		if (storageTransactionDB.isPresent()) {
+			throw new StallAlreadyStoredException();
+		}
 
 		StorageTransaction storageTransaction = EntityDtoMapper.toEntity(request, stallResponse, storageLocationResponse);
 		LocalDate startDate = storageTransaction.getStartDate();
@@ -62,7 +69,7 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 		storageTransaction.setStatus(Status.PENDING);
 		StorageTransaction savedStorageTransaction = storageTransactionRepository.save(storageTransaction);
 
-		PaymentResponse paymentDto = createPayment(savedStorageTransaction);
+		PaymentResponse paymentDto = savePaymentPending(savedStorageTransaction);
 		return EntityDtoMapper.toDto(savedStorageTransaction, stallResponse, storageLocationResponse, paymentDto);
 	}
 
@@ -90,7 +97,7 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 		return storageTransactionRepository.countLocationCapacityAvailable(storageLocationId);
 	}
 
-	private PaymentResponse createPayment(StorageTransaction savedStorageTransaction) {
+	private PaymentResponse savePaymentPending(StorageTransaction savedStorageTransaction) {
 		Payment payment = Payment.builder()
 				.amount(savedStorageTransaction.getTotalPrice())
 				.paymentDate(LocalDateTime.now())

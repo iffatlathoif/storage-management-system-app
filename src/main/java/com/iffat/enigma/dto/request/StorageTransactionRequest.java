@@ -1,10 +1,8 @@
 package com.iffat.enigma.dto.request;
 
-import com.iffat.enigma.enumeration.PaymentMethod;
 import lombok.*;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Getter
 @Setter

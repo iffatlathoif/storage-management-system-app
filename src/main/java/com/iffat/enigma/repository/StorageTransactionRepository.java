@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface StorageTransactionRepository extends JpaRepository<StorageTransaction, String> {
 	List<StorageTransaction> findAllByStallIdIn(List<String> stallIds);
@@ -15,4 +16,6 @@ public interface StorageTransactionRepository extends JpaRepository<StorageTrans
 
 	@Query("select count(st) from StorageTransaction st where st.storageLocation.id = ?1 and current date between st.startDate and st.endDate")
 	Long countLocationCapacityAvailable(String storageLocationId);
+	@Query("select st from StorageTransaction st where st.stall.id = ?1 and current date between st.startDate and st.endDate")
+	Optional<StorageTransaction> findByStallIdAndActive(String stallId);
 }
