@@ -22,7 +22,7 @@ public class StallController {
 
 	@PostMapping
 	public ResponseEntity<ApiResponse<StallResponse>> createStall(@RequestBody StallRequest request) {
-		StallResponse stallResponse = stallService.createStallByMerchantId(request);
+		StallResponse stallResponse = stallService.createByMerchantId(request);
 		return ResponseEntity.status(HttpStatus.CREATED)
 				.body(ApiResponse.<StallResponse>builder()
 						.data(stallResponse)

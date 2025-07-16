@@ -4,7 +4,7 @@ import com.iffat.enigma.dto.request.MerchantRequest;
 import com.iffat.enigma.dto.response.MerchantResponse;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.exception.ApiNotFoundException;
-import com.iffat.enigma.mapper.EntityDtoMapper;
+import com.iffat.enigma.mapper.MerchantMapper;
 import com.iffat.enigma.repository.MerchantRepository;
 import com.iffat.enigma.service.MerchantService;
 import lombok.RequiredArgsConstructor;
@@ -26,26 +26,30 @@ public class MerchantServiceImpl implements MerchantService {
 
 	@Override
 	public MerchantResponse create(MerchantRequest merchantRequest) {
-		Merchant merchant = EntityDtoMapper.toEntity(merchantRequest);
+		Merchant merchant = MerchantMapper.toEntity(merchantRequest);
 		merchant.setCreatedAt(LocalDateTime.now());
 		Merchant savedMerchant = merchantRepository.save(merchant);
-		return EntityDtoMapper.toDto(savedMerchant);
+		return MerchantMapper.toDto(savedMerchant);
 	}
 
 	@Override
 	public Page<MerchantResponse> getAllMerchants(int pageNum, int pageSize) {
 		Pageable pageable = PageRequest.of(pageNum, pageSize);
 		Page<Merchant> merchants = merchantRepository.findAll(pageable);
-		List<MerchantResponse> merchantDtos = merchants.getContent().stream()
-				.map(EntityDtoMapper::toDto)
-				.collect(Collectors.toList());
+		List<MerchantResponse> merchantDtos = MerchantMapper.toDtoList(merchants.getContent());
+
 		return new PageImpl<>(merchantDtos, pageable, merchants.getTotalElements());
 	}
 
 	@Override
 	public MerchantResponse getMerchantById(String id) {
-		Merchant merchant = merchantRepository.findById(id)
+		Merchant merchant = getEntityById(id);
+		return MerchantMapper.toDto(merchant);
+	}
+
+	@Override
+	public Merchant getEntityById(String id) {
+		return merchantRepository.findById(id)
 				.orElseThrow(() -> new ApiNotFoundException(id, "id", "Merchant"));
-		return EntityDtoMapper.toDto(merchant);
 	}
 }

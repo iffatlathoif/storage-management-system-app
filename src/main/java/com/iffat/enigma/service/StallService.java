@@ -8,7 +8,7 @@ import org.springframework.data.domain.Page;
 import java.util.List;
 
 public interface StallService {
-	StallResponse createStallByMerchantId(StallRequest stallRequest);
+	StallResponse createByMerchantId(StallRequest stallRequest);
 	List<StallResponse> getAllStall(String merchantId);
 	StallResponse getStallById(String stallId);
 	List<StallResponse> getStallByMerchant(Merchant merchant);

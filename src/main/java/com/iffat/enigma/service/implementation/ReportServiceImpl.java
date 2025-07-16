@@ -4,7 +4,8 @@ import com.iffat.enigma.dto.response.*;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.entity.Stall;
 import com.iffat.enigma.enumeration.Status;
-import com.iffat.enigma.mapper.EntityDtoMapper;
+import com.iffat.enigma.mapper.MerchantMapper;
+import com.iffat.enigma.mapper.StallMapper;
 import com.iffat.enigma.repository.PaymentRepository;
 import com.iffat.enigma.service.*;
 import lombok.RequiredArgsConstructor;
@@ -30,12 +31,12 @@ public class ReportServiceImpl implements ReportService {
 	public List<StorageTransactionResponse> getStorageAndPaymentByMerchant(String merchantId) {
 		// Get Merchant By ID
 		MerchantResponse merchantDto = merchantService.getMerchantById(merchantId);
-		Merchant merchant = EntityDtoMapper.toEntity(merchantDto);
+		Merchant merchant = MerchantMapper.toEntity(merchantDto);
 
 		// Get Stall By Merchant
 		List<StallResponse> stallDto = stallService.getStallByMerchant(merchant);
 		List<String> stallIds = stallDto.stream()
-				.map(EntityDtoMapper::toEntity)
+				.map(StallMapper::toEntity)
 				.toList()
 				.stream().map(Stall::getId)
 				.toList();

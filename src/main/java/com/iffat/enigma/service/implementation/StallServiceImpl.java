@@ -1,12 +1,11 @@
 package com.iffat.enigma.service.implementation;
 
-import com.iffat.enigma.dto.response.MerchantResponse;
 import com.iffat.enigma.dto.request.StallRequest;
 import com.iffat.enigma.dto.response.StallResponse;
 import com.iffat.enigma.entity.Merchant;
 import com.iffat.enigma.entity.Stall;
 import com.iffat.enigma.exception.ApiNotFoundException;
-import com.iffat.enigma.mapper.EntityDtoMapper;
+import com.iffat.enigma.mapper.StallMapper;
 import com.iffat.enigma.repository.StallRepository;
 import com.iffat.enigma.service.MerchantService;
 import com.iffat.enigma.service.StallService;
@@ -20,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,47 +29,41 @@ public class StallServiceImpl implements StallService {
 	private final MerchantService merchantService;
 
 	@Override
-	public StallResponse createStallByMerchantId(StallRequest request) {
+	public StallResponse createByMerchantId(StallRequest request) {
+		Merchant merchant = merchantService.getEntityById(request.getMerchantId());
 
-		MerchantResponse merchantResponse = merchantService.getMerchantById(request.getMerchantId());
-		Merchant merchant = EntityDtoMapper.toEntity(merchantResponse);
-
-		Stall stall = EntityDtoMapper.toEntity(request, merchant);
+		Stall stall = StallMapper.toEntity(request, merchant);
 		stall.setCreatedAt(LocalDateTime.now());
 		Stall savedStall = stallRepository.save(stall);
 
-		return EntityDtoMapper.toDto(savedStall);
+		return StallMapper.toDto(savedStall);
 	}
 
 	@Override
 	public List<StallResponse> getAllStall(String merchantId) {
-		List<Stall> stalls = stallRepository.findByMerchantId(merchantId);
-		return stalls.stream().map(EntityDtoMapper::toDto)
-				.collect(Collectors.toList());
+		Merchant merchant = merchantService.getEntityById(merchantId);
+		return getStallByMerchant(merchant);
 	}
 
 	@Override
 	public StallResponse getStallById(String stallId) {
 		Stall stall = stallRepository.findById(stallId)
 				.orElseThrow(() -> new ApiNotFoundException(stallId, "id", "Stall"));
-		return EntityDtoMapper.toDto(stall);
+		return StallMapper.toDto(stall);
 	}
 
 	@Override
 	public List<StallResponse> getStallByMerchant(Merchant merchant) {
 		List<Stall> stalls = stallRepository.findByMerchant(merchant);
-		return stalls.stream().map(EntityDtoMapper::toDto)
-				.collect(Collectors.toList());
+		return StallMapper.toDtoList(stalls);
 	}
 
 	@Override
 	public Page<StallResponse> getAllStall(int page, int size) {
 		Pageable pageable = PageRequest.of(page, size);
 		Page<Stall> pageStall = stallRepository.findAll(pageable);
-		List<StallResponse> stallDtos = pageStall.getContent().stream()
-				.map(EntityDtoMapper::toDto)
-				.collect(Collectors.toList());
-		log.info("{}", stallDtos);
+		List<StallResponse> stallDtos = StallMapper.toDtoList(pageStall.getContent());
+
 		return new PageImpl<>(stallDtos, pageable, pageStall.getTotalElements());
 	}
 }

@@ -11,7 +11,7 @@ import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.exception.MinimumOneMonthPeriodException;
 import com.iffat.enigma.exception.StallAlreadyStoredException;
-import com.iffat.enigma.mapper.EntityDtoMapper;
+import com.iffat.enigma.mapper.StorageTransactionMapper;
 import com.iffat.enigma.repository.StorageTransactionRepository;
 import com.iffat.enigma.service.PaymentService;
 import com.iffat.enigma.service.StallService;
@@ -51,7 +51,7 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 			throw new StallAlreadyStoredException();
 		}
 
-		StorageTransaction storageTransaction = EntityDtoMapper.toEntity(request, stallResponse, storageLocationResponse);
+		StorageTransaction storageTransaction = StorageTransactionMapper.toEntity(request, stallResponse, storageLocationResponse);
 		LocalDate startDate = storageTransaction.getStartDate();
 		LocalDate endDate = storageTransaction.getEndDate();
 		if (!isValidRangeDate(startDate, endDate)) {
@@ -70,20 +70,20 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 		StorageTransaction savedStorageTransaction = storageTransactionRepository.save(storageTransaction);
 
 		PaymentResponse paymentDto = savePaymentPending(savedStorageTransaction);
-		return EntityDtoMapper.toDto(savedStorageTransaction, stallResponse, storageLocationResponse, paymentDto);
+		return StorageTransactionMapper.toDto(savedStorageTransaction, stallResponse, storageLocationResponse, paymentDto);
 	}
 
 	@Override
 	public StorageTransactionResponse getTransactionById(String transactionId) {
 		StorageTransaction transaction = storageTransactionRepository.findById(transactionId).orElseThrow(() -> new ApiNotFoundException("Storage Transaction","id" , transactionId));
-		return EntityDtoMapper.toDto(transaction);
+		return StorageTransactionMapper.toDto(transaction);
 	}
 
 	@Override
 	public List<StorageTransactionResponse> getTransactionByStallIds(List<String> stallIds) {
 		List<StorageTransaction> storageTransactions = storageTransactionRepository.findAllByStallIdIn(stallIds);
 		return storageTransactions.stream()
-				.map(EntityDtoMapper::toDto)
+				.map(StorageTransactionMapper::toDto)
 				.collect(Collectors.toList());
 	}
 

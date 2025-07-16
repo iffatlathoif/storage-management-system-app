@@ -7,7 +7,8 @@ import com.iffat.enigma.entity.Payment;
 import com.iffat.enigma.entity.StorageTransaction;
 import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.exception.ApiNotFoundException;
-import com.iffat.enigma.mapper.EntityDtoMapper;
+import com.iffat.enigma.mapper.PaymentMapper;
+import com.iffat.enigma.mapper.StorageTransactionMapper;
 import com.iffat.enigma.repository.PaymentRepository;
 import com.iffat.enigma.service.PaymentService;
 import com.iffat.enigma.service.StorageTransactionService;
@@ -27,14 +28,14 @@ public class PaymentServiceImpl implements PaymentService {
 	@Override
 	public PaymentResponse createPayment(Payment payment) {
 		Payment savedPayment = paymentRepository.save(payment);
-		return EntityDtoMapper.toDto(savedPayment);
+		return PaymentMapper.toDto(savedPayment);
 	}
 
 	@Transactional
 	@Override
 	public PaymentResponse completePayment(String storageTransactionId, PaymentRequest request) {
 		StorageTransactionResponse transactionDto = storageTransactionService.getTransactionById(storageTransactionId);
-		StorageTransaction storageTransaction = EntityDtoMapper.toEntity(transactionDto);
+		StorageTransaction storageTransaction = StorageTransactionMapper.toEntity(transactionDto);
 		storageTransaction.setStatus(Status.PAID);
 		Payment payment = paymentRepository.findByStorageTransaction(storageTransaction).orElseThrow(() -> new ApiNotFoundException(storageTransactionId, "transactionId", "Payment"));
 

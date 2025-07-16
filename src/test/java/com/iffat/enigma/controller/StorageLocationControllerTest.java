@@ -2,6 +2,7 @@ package com.iffat.enigma.controller;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.iffat.enigma.util.TestUtil;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -16,8 +17,7 @@ import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -51,11 +51,9 @@ class StorageLocationControllerTest {
 						.content(objectMapper.writeValueAsString(request))
 				).andExpectAll(status().isCreated())
 				.andDo(result -> {
-					String jsonResponse = result.getResponse().getContentAsString();
-					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<Map<String, Object>>() {
-					});
-					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
-					assertNull(mapResponse.get("errors"));
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+					assertNotNull(data);
+
 					assertEquals(request.get("name"), data.get("name"));
 					assertEquals(request.get("capacity"), data.get("capacity"));
 

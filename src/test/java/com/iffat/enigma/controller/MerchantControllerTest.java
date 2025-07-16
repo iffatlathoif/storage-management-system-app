@@ -3,6 +3,7 @@ package com.iffat.enigma.controller;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iffat.enigma.constants.Constants;
+import com.iffat.enigma.util.TestUtil;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
@@ -51,11 +53,9 @@ class MerchantControllerTest {
 						.content(objectMapper.writeValueAsString(request))
 				).andExpectAll(status().isCreated())
 				.andDo(result -> {
-					String jsonResponse = result.getResponse().getContentAsString();
-					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<Map<String, Object>>() {
-					});
-					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
-					assertNull(mapResponse.get("errors"));
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+					assertNotNull(data);
+
 					assertEquals(request.get("name"), data.get("name"));
 					assertEquals(request.get("phone"), data.get("phone"));
 					merchantId = data.get("id").toString();
@@ -135,12 +135,9 @@ class MerchantControllerTest {
 		mockMvc.perform(get("/api/v1/merchants/" + "333d8261-f9d7-4a7d-b6a7-e36803ee9654").accept(MediaType.APPLICATION_JSON_VALUE))
 				.andExpectAll(status().isOk())
 				.andDo(result -> {
-					String jsonString = result.getResponse().getContentAsString();
-					Map<String, Object> mapResponse = objectMapper.readValue(jsonString, new TypeReference<>() {
-					});
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+					assertNotNull(data);
 
-					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
-					assertNull(mapResponse.get("errors"));
 					assertNotNull(data.get("name"));
 					assertNotNull(data.get("phone"));
 				});

@@ -46,34 +46,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(MinimumOneMonthPeriodException.class)
 	public ResponseEntity<ApiResponse<?>> minimumOneMonthPeriodException(MinimumOneMonthPeriodException exception) {
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-				.body(ApiResponse.builder()
-						.errors(exception.getMessage())
-						.build());
+		return buildErrorResponse(HttpStatus.BAD_REQUEST, exception.getMessage());
 	}
 
 	@ExceptionHandler(StallAlreadyStoredException.class)
 	public ResponseEntity<ApiResponse<?>> stallAlreadyStoredException(StallAlreadyStoredException exception) {
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-				.body(ApiResponse.builder()
-						.errors(exception.getMessage())
-						.build());
+		return buildErrorResponse(HttpStatus.BAD_REQUEST, exception.getMessage());
 	}
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiResponse<?>> exception(Exception exception) {
-		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-				.body(ApiResponse.builder()
-						.errors(exception.getMessage())
-						.build());
+		return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, exception.getMessage());
 	}
 
 	@ExceptionHandler(ApiNotFoundException.class)
 	public ResponseEntity<ApiResponse<?>> merchantNotFoundException(ApiNotFoundException exception) {
-		return ResponseEntity.status(HttpStatus.NOT_FOUND)
-				.body(ApiResponse.builder()
-						.errors(exception.getMessage())
-						.build());
+		return buildErrorResponse(HttpStatus.NOT_FOUND, exception.getMessage());
 	}
 
 	@Override
@@ -84,21 +72,31 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 						.build());
 	}
 
+	private ResponseEntity<ApiResponse<?>> buildErrorResponse(HttpStatus status, String message) {
+		return ResponseEntity.status(status)
+				.body(ApiResponse.builder()
+						.errors(message).build());
+	}
+
 	private String getInvalidFormatMessageException(HttpMessageNotReadableException exception) {
-		String message = exception.getMessage();
 
 		Throwable cause = exception.getCause();
 		if (cause instanceof InvalidFormatException invalidFormatException) {
-			Class<?> targetType = invalidFormatException.getTargetType();
-			Object value = invalidFormatException.getValue();
-			if (targetType.isEnum()) {
-				message = "Invalid enum value: '" + value + "'. Allowed: " + String.join(", ", getEnumValues(targetType));
-			}
-			if (targetType.equals(LocalTime.class)) {
-				message = "Invalid time format: '" + value + "'. Expected format: HH:mm (e.g., 09:30)";
-			}
+			return formatInvalidValueMessage(invalidFormatException);
 		}
-		return message;
+		return exception.getMessage();
+	}
+
+	private String formatInvalidValueMessage(InvalidFormatException exception) {
+		Class<?> targetType = exception.getTargetType();
+		Object value = exception.getValue();
+
+		if (targetType.isEnum()) {
+			return "Invalid enum value: '" + value + "'. Allowed: " + String.join(", ", getEnumValues(targetType));
+		} else if (targetType.equals(LocalTime.class)) {
+			return "Invalid time format: '" + value + "'. Expected format: HH:mm (e.g., 09:30)";
+		}
+		return exception.getMessage();
 	}
 
 	/**
@@ -116,8 +114,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	private String getFieldErrorDuplicate(String message) {
-		int startMessage = message.indexOf("[") + 1;
-		int endMessage = message.indexOf("]");
-		return message.substring(startMessage, endMessage);
+		int start = message.indexOf("[") + 1;
+		int end = message.indexOf("]");
+		return message.substring(start, end);
 	}
 }

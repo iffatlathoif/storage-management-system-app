@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iffat.enigma.constants.Constants;
 import com.iffat.enigma.enumeration.Size;
+import com.iffat.enigma.util.TestUtil;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -48,11 +49,9 @@ class StorageTransactionControllerTest {
 						.content(objectMapper.writeValueAsString(request))
 				).andExpectAll(status().isCreated())
 				.andDo(result -> {
-					String jsonResponse = result.getResponse().getContentAsString();
-					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<>() {
-					});
-					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
-					assertNull(mapResponse.get("errors"));
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+					assertNotNull(data);
+
 					assertEquals(request.get("name"), data.get("name"));
 					assertEquals(request.get("phone"), data.get("phone"));
 					merchantId = data.get("id").toString();
@@ -73,11 +72,9 @@ class StorageTransactionControllerTest {
 						.content(objectMapper.writeValueAsString(request))
 				).andExpectAll(status().isCreated())
 				.andDo(result -> {
-					String jsonResponse = result.getResponse().getContentAsString();
-					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<>() {
-					});
-					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
-					assertNull(mapResponse.get("errors"));
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+					assertNotNull(data);
+
 					assertEquals(request.get("name"), data.get("name"));
 					assertEquals(request.get("phone"), data.get("phone"));
 					stallSmallId = data.get("id").toString();
@@ -98,11 +95,9 @@ class StorageTransactionControllerTest {
 						.content(objectMapper.writeValueAsString(request))
 				).andExpectAll(status().isCreated())
 				.andDo(result -> {
-					String jsonResponse = result.getResponse().getContentAsString();
-					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<>() {
-					});
-					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
-					assertNull(mapResponse.get("errors"));
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+					assertNotNull(data);
+
 					assertEquals(request.get("name"), data.get("name"));
 					assertEquals(request.get("phone"), data.get("phone"));
 					stallLargeId = data.get("id").toString();
@@ -124,11 +119,8 @@ class StorageTransactionControllerTest {
 						.content(objectMapper.writeValueAsString(request))
 				).andExpectAll(status().isCreated())
 				.andDo(result -> {
-					String jsonResponse = result.getResponse().getContentAsString();
-					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<Map<String, Object>>() {
-					});
-					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
-					assertNull(mapResponse.get("errors"));
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+
 					assertEquals(request.get("name"), data.get("name"));
 					assertEquals(request.get("capacity"), data.get("capacity"));
 					locationId = data.get("id").toString();
@@ -144,7 +136,7 @@ class StorageTransactionControllerTest {
 	 * Membuat transaksi penitipan
 	 */
 
-	@Order(4)
+	@Order(5)
 	@Test
 	void testCreateTransactionWithSmallStall() throws Exception {
 		merchantId = merchantId == null ? Constants.MERCHANT_ID : merchantId;
@@ -161,19 +153,17 @@ class StorageTransactionControllerTest {
 						.content(objectMapper.writeValueAsString(request))
 				).andExpectAll(status().isCreated())
 				.andDo(result -> {
-					String jsonResponse = result.getResponse().getContentAsString();
-					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<Map<String, Object>>() {
-					});
-					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
-					Map<String, Object> stall = (Map<String, Object>) data.get("stall");
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
 					assertNotNull(data);
+
+					Map<String, Object> stall = (Map<String, Object>) data.get("stall");
 					assertNotNull(stall);
 					Size currentSize = Size.valueOf(stall.get("size").toString());
 					assertEquals("200000", currentSize.getPrice());
 				});
 	}
 
-	@Order(5)
+	@Order(6)
 	@Test
 	void testCreateTransactionWithLargeStall() throws Exception {
 		merchantId = merchantId == null ? Constants.MERCHANT_ID : merchantId;
@@ -190,19 +180,17 @@ class StorageTransactionControllerTest {
 						.content(objectMapper.writeValueAsString(request))
 				).andExpectAll(status().isCreated())
 				.andDo(result -> {
-					String jsonResponse = result.getResponse().getContentAsString();
-					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<Map<String, Object>>() {
-					});
-					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
-					Map<String, Object> stall = (Map<String, Object>) data.get("stall");
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
 					assertNotNull(data);
+
+					Map<String, Object> stall = (Map<String, Object>) data.get("stall");
 					assertNotNull(stall);
 					Size currentSize = Size.valueOf(stall.get("size").toString());
 					assertEquals("300000", currentSize.getPrice());
 				});
 	}
 
-	@Order(6)
+	@Order(7)
 	@Test
 	void testCreateTransactionLessOneMonth() throws Exception {
 		merchantId = merchantId == null ? Constants.MERCHANT_ID : merchantId;
@@ -232,7 +220,7 @@ class StorageTransactionControllerTest {
 	/**
 	 * Gerobak tidak boleh dititipkan di lebih dari satu lokasi secara bersamaan
 	 */
-	@Order(6)
+	@Order(8)
 	@Test
 	void testCreateTransactionWithStallAlreadyExists() throws Exception {
 		merchantId = merchantId == null ? Constants.MERCHANT_ID : merchantId;
