@@ -47,9 +47,7 @@ public class StallServiceImpl implements StallService {
 
 	@Override
 	public StallResponse getStallById(String stallId) {
-		Stall stall = stallRepository.findById(stallId)
-				.orElseThrow(() -> new ApiNotFoundException(stallId, "id", "Stall"));
-		return StallMapper.toDto(stall);
+		return StallMapper.toDto(getEntityById(stallId));
 	}
 
 	@Override
@@ -65,5 +63,11 @@ public class StallServiceImpl implements StallService {
 		List<StallResponse> stallDtos = StallMapper.toDtoList(pageStall.getContent());
 
 		return new PageImpl<>(stallDtos, pageable, pageStall.getTotalElements());
+	}
+
+	@Override
+	public Stall getEntityById(String id) {
+		return stallRepository.findById(id)
+				.orElseThrow(() -> new ApiNotFoundException(id, "id", "Stall"));
 	}
 }

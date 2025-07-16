@@ -17,9 +17,7 @@ public class StorageTransactionMapper {
 				.build();
 	}
 
-	public static StorageTransaction toEntity(StorageTransactionRequest request, StallResponse stallResponse, StorageLocationResponse storageLocationResponse) {
-		Stall stall = StallMapper.toEntity(stallResponse);
-		StorageLocation storageLocation = StorageLocationMapper.toEntity(storageLocationResponse);
+	public static StorageTransaction toEntity(StorageTransactionRequest request, Stall stall, StorageLocation storageLocation) {
 		return StorageTransaction.builder()
 				.startDate(request.getStartDate())
 				.endDate(request.getEndDate())
@@ -42,7 +40,10 @@ public class StorageTransactionMapper {
 				.build();
 	}
 
-	public static StorageTransactionResponse toDto(StorageTransaction storageTransaction, StallResponse stallResponse, StorageLocationResponse storageLocationResponse, PaymentResponse paymentResponse) {
+	public static StorageTransactionResponse toDto(StorageTransaction storageTransaction, Stall stall, StorageLocation storageLocation, PaymentResponse paymentResponse) {
+		StallResponse stallResponse = StallMapper.toDto(stall);
+		StorageLocationResponse storageLocationResponse = StorageLocationMapper.toDto(storageLocation);
+
 		return StorageTransactionResponse.builder()
 				.transactionId(storageTransaction.getId())
 				.startDate(storageTransaction.getStartDate())

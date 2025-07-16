@@ -2,10 +2,10 @@ package com.iffat.enigma.service.implementation;
 
 import com.iffat.enigma.dto.request.StorageTransactionRequest;
 import com.iffat.enigma.dto.response.PaymentResponse;
-import com.iffat.enigma.dto.response.StallResponse;
-import com.iffat.enigma.dto.response.StorageLocationResponse;
 import com.iffat.enigma.dto.response.StorageTransactionResponse;
 import com.iffat.enigma.entity.Payment;
+import com.iffat.enigma.entity.Stall;
+import com.iffat.enigma.entity.StorageLocation;
 import com.iffat.enigma.entity.StorageTransaction;
 import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.exception.ApiNotFoundException;
@@ -43,22 +43,22 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 	@Transactional
 	@Override
 	public StorageTransactionResponse createPaymentForStorageTransaction(StorageTransactionRequest request) {
-		StallResponse stallResponse = stallService.getStallById(request.getStallId());
-		StorageLocationResponse storageLocationResponse = storageLocationService.getStorageLocationById(request.getStorageLocationId());
+		Stall stall = stallService.getEntityById(request.getStallId());
+		StorageLocation storageLocation = storageLocationService.getEntityById(request.getStorageLocationId());
 
-		Optional<StorageTransaction> storageTransactionDB = storageTransactionRepository.findByStallIdAndActive(stallResponse.getId());
+		Optional<StorageTransaction> storageTransactionDB = storageTransactionRepository.findByStallIdAndActive(stall.getId());
 		if (storageTransactionDB.isPresent()) {
 			throw new StallAlreadyStoredException();
 		}
 
-		StorageTransaction storageTransaction = StorageTransactionMapper.toEntity(request, stallResponse, storageLocationResponse);
+		StorageTransaction storageTransaction = StorageTransactionMapper.toEntity(request, stall, storageLocation);
 		LocalDate startDate = storageTransaction.getStartDate();
 		LocalDate endDate = storageTransaction.getEndDate();
 		if (!isValidRangeDate(startDate, endDate)) {
 			throw new MinimumOneMonthPeriodException();
 		}
 
-		String price = stallResponse.getSize().getPrice();
+		String price = stall.getSize().getPrice();
 		int months = Period.between(startDate, endDate).getMonths();
 		BigDecimal monthlyPrice = new BigDecimal(price);
 		BigDecimal totalPrice = new BigDecimal(months).multiply(monthlyPrice);
@@ -70,13 +70,12 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 		StorageTransaction savedStorageTransaction = storageTransactionRepository.save(storageTransaction);
 
 		PaymentResponse paymentDto = savePaymentPending(savedStorageTransaction);
-		return StorageTransactionMapper.toDto(savedStorageTransaction, stallResponse, storageLocationResponse, paymentDto);
+		return StorageTransactionMapper.toDto(savedStorageTransaction, stall, storageLocation, paymentDto);
 	}
 
 	@Override
 	public StorageTransactionResponse getTransactionById(String transactionId) {
-		StorageTransaction transaction = storageTransactionRepository.findById(transactionId).orElseThrow(() -> new ApiNotFoundException("Storage Transaction","id" , transactionId));
-		return StorageTransactionMapper.toDto(transaction);
+		return StorageTransactionMapper.toDto(getEntityById(transactionId));
 	}
 
 	@Override
@@ -97,12 +96,19 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 		return storageTransactionRepository.countLocationCapacityAvailable(storageLocationId);
 	}
 
+	@Override
+	public StorageTransaction getEntityById(String id) {
+		return storageTransactionRepository.findById(id)
+				.orElseThrow(() -> new ApiNotFoundException("Storage Transaction","id" , id));;
+	}
+
 	private PaymentResponse savePaymentPending(StorageTransaction savedStorageTransaction) {
+		LocalDateTime now = LocalDateTime.now();
 		Payment payment = Payment.builder()
 				.amount(savedStorageTransaction.getTotalPrice())
-				.paymentDate(LocalDateTime.now())
+				.paymentDate(now)
 				.status(Status.PENDING)
-				.createdAt(LocalDateTime.now())
+				.createdAt(now)
 				.storageTransaction(savedStorageTransaction)
 				.build();
 		return paymentService.createPayment(payment);

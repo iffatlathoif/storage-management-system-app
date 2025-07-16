@@ -15,14 +15,14 @@ public class StorageLocationMapper {
 				.build();
 	}
 
-	public static StorageLocation toEntity(StorageLocationResponse StorageLocationResponse) {
+	public static StorageLocation toEntity(StorageLocationResponse response) {
 		return StorageLocation.builder()
-				.id(StorageLocationResponse.getId())
-				.name(StorageLocationResponse.getName())
-				.capacity(StorageLocationResponse.getCapacity())
-				.openTime(StorageLocationResponse.getOpenTime())
-				.closeTime(StorageLocationResponse.getCloseTime())
-				.createdAt(StorageLocationResponse.getCreatedAt())
+				.id(response.getId())
+				.name(response.getName())
+				.capacity(response.getCapacity())
+				.openTime(response.getOpenTime())
+				.closeTime(response.getCloseTime())
+				.createdAt(response.getCreatedAt())
 				.build();
 	}
 
