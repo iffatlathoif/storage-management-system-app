@@ -4,7 +4,11 @@ import com.iffat.enigma.dto.request.StorageLocationRequest;
 import com.iffat.enigma.dto.response.StorageLocationResponse;
 import com.iffat.enigma.entity.StorageLocation;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
 public class StorageLocationMapper {
+	private static DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
 	// Storage Location
 	public static StorageLocation toEntity(StorageLocationRequest request) {
 		return StorageLocation.builder()
@@ -20,8 +24,8 @@ public class StorageLocationMapper {
 				.id(response.getId())
 				.name(response.getName())
 				.capacity(response.getCapacity())
-				.openTime(response.getOpenTime())
-				.closeTime(response.getCloseTime())
+				.openTime(LocalTime.parse(response.getOpenTime()))
+				.closeTime(LocalTime.parse(response.getCloseTime()))
 				.createdAt(response.getCreatedAt())
 				.build();
 	}
@@ -31,8 +35,8 @@ public class StorageLocationMapper {
 				.id(storageLocation.getId())
 				.name(storageLocation.getName())
 				.capacity(storageLocation.getCapacity())
-				.openTime(storageLocation.getOpenTime())
-				.closeTime(storageLocation.getCloseTime())
+				.openTime(timeFormatter.format(storageLocation.getOpenTime()))
+				.closeTime(timeFormatter.format(storageLocation.getCloseTime()))
 				.createdAt(storageLocation.getCreatedAt())
 				.build();
 	}

@@ -15,7 +15,7 @@ public class StorageLocationResponse {
 	private String id;
 	private String name;
 	private Integer capacity;
-	private LocalTime openTime;
-	private LocalTime closeTime;
+	private String openTime;
+	private String closeTime;
 	private LocalDateTime createdAt;
 }

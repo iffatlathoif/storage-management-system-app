@@ -1,6 +1,5 @@
 package com.iffat.enigma.controller;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iffat.enigma.util.TestUtil;
 import org.junit.jupiter.api.MethodOrderer;
@@ -13,11 +12,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -60,12 +59,8 @@ class StorageLocationControllerTest {
 					String openTime = data.get("openTime").toString();
 					String closeTime = data.get("closeTime").toString();
 
-					assertEquals(request.get("openTime"), parseTimeInString(openTime));
-					assertEquals(request.get("closeTime"), parseTimeInString(closeTime));
+					assertEquals(request.get("openTime"), openTime);
+					assertEquals(request.get("closeTime"), closeTime);
 				});
-	}
-
-	private String parseTimeInString(String time) {
-		return LocalTime.parse(time).toString();
 	}
 }

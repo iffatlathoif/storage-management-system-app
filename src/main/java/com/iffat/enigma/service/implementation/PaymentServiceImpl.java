@@ -1,6 +1,7 @@
 package com.iffat.enigma.service.implementation;
 
 import com.iffat.enigma.dto.request.PaymentRequest;
+import com.iffat.enigma.dto.response.MonthlyRevenueResponse;
 import com.iffat.enigma.dto.response.PaymentResponse;
 import com.iffat.enigma.entity.Payment;
 import com.iffat.enigma.entity.StorageTransaction;
@@ -16,7 +17,10 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -46,6 +50,21 @@ public class PaymentServiceImpl implements PaymentService {
 		payment.setPaymentDate(LocalDateTime.now());
 		payment.setPaymentMethod(request.getPaymentMethod());
 		return createPayment(payment);
+	}
+
+	@Override
+	public List<MonthlyRevenueResponse> getMonthlyRevenue(String year) {
+		List<Object[]> monthlyRevenues = paymentRepository.getMonthlyRevenue(year);
+		List<MonthlyRevenueResponse> monthlyRevenueResponses = new ArrayList<>();
+		monthlyRevenues.forEach(req -> {
+			String month = (String) req[0];
+			BigDecimal totalRevenue = (BigDecimal) req[1];
+			monthlyRevenueResponses.add(MonthlyRevenueResponse.builder()
+					.month(month)
+					.totalRevenue(totalRevenue)
+					.build());
+		});
+		return monthlyRevenueResponses;
 	}
 
 	@Lazy

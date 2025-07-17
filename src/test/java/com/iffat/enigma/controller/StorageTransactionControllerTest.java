@@ -16,10 +16,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -35,6 +36,7 @@ class StorageTransactionControllerTest {
 	private static String stallSmallId;
 	private static String stallLargeId;
 	private static String locationId;
+	private static String transactionId;
 
 	@Order(1)
 	@Test
@@ -160,6 +162,7 @@ class StorageTransactionControllerTest {
 					assertNotNull(stall);
 					Size currentSize = Size.valueOf(stall.get("size").toString());
 					assertEquals("200000", currentSize.getPrice());
+					transactionId = data.get("transactionId").toString();
 				});
 	}
 
@@ -245,5 +248,41 @@ class StorageTransactionControllerTest {
 					assertNull(data);
 					assertEquals("A Stall cannot be stored in multiple locations on the same date.", mapResponse.get("errors"));
 				});
+	}
+
+	@Order(9)
+	@Test
+	void testCompletePaymentWithCASH() throws Exception {
+		Map<String, Object> request = new HashMap<>();
+		request.put("paymentMethod", "CASH");
+
+		mockMvc.perform(put("/api/v1/storage-transactions/{transactionId}/pay", transactionId)
+						.contentType(MediaType.APPLICATION_JSON)
+						.accept(MediaType.APPLICATION_JSON)
+						.content(objectMapper.writeValueAsString(request))
+				).andExpectAll(status().isOk())
+				.andDo(result -> {
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+					assertNotNull(data);
+
+					assertEquals("CASH", data.get("paymentMethod").toString());
+				});
+	}
+
+	@Test
+	void testGetPaymentAndTransactionByMerchant() throws Exception {
+		mockMvc.perform(get("/api/v1/storage-transactions/storage-history")
+						.queryParam("merchantId", merchantId)
+						.contentType(MediaType.APPLICATION_JSON)
+				).andExpectAll(status().isOk())
+				.andDo(result -> {
+					String jsonResponse = result.getResponse().getContentAsString();
+					Map<String, Object> mapResponse = objectMapper.readValue(jsonResponse, new TypeReference<Map<String, Object>>() {
+					});
+					List<Object> data = (List<Object>) mapResponse.get("data");
+					assertNull(mapResponse.get("errors"));
+					assertNotNull(data);
+				});
+
 	}
 }

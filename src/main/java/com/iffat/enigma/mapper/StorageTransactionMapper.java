@@ -10,12 +10,6 @@ import com.iffat.enigma.entity.StorageLocation;
 import com.iffat.enigma.entity.StorageTransaction;
 
 public class StorageTransactionMapper {
-	public static StorageTransaction toEntity(StorageTransactionRequest request) {
-		return StorageTransaction.builder()
-//				.startDate(request.getStartDate())
-//				.endDate(request.getEndDate())
-				.build();
-	}
 
 	public static StorageTransaction toEntity(StorageTransactionRequest request, Stall stall, StorageLocation storageLocation) {
 		return StorageTransaction.builder()
@@ -23,20 +17,6 @@ public class StorageTransactionMapper {
 				.endDate(request.getEndDate())
 				.stall(stall)
 				.storageLocation(storageLocation)
-				.build();
-	}
-
-	public static StorageTransaction toEntity(StorageTransactionResponse storageTransactionResponse) {
-		return StorageTransaction.builder()
-				.id(storageTransactionResponse.getTransactionId())
-				.startDate(storageTransactionResponse.getStartDate())
-				.endDate(storageTransactionResponse.getEndDate())
-				.monthlyPrice(storageTransactionResponse.getMonthlyPrice())
-				.totalPrice(storageTransactionResponse.getTotalPrice())
-				.status(storageTransactionResponse.getStatus())
-				.stall(StallMapper.toEntity(storageTransactionResponse.getStall()))
-				.storageLocation(StorageLocationMapper.toEntity(storageTransactionResponse.getLocation()))
-				.createdAt(storageTransactionResponse.getCreatedAt())
 				.build();
 	}
 

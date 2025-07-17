@@ -1,22 +1,16 @@
 package com.iffat.enigma.service.implementation;
 
 import com.iffat.enigma.dto.request.StorageTransactionRequest;
-import com.iffat.enigma.dto.response.PaymentResponse;
-import com.iffat.enigma.dto.response.StorageTransactionResponse;
-import com.iffat.enigma.entity.Payment;
-import com.iffat.enigma.entity.Stall;
-import com.iffat.enigma.entity.StorageLocation;
-import com.iffat.enigma.entity.StorageTransaction;
+import com.iffat.enigma.dto.response.*;
+import com.iffat.enigma.entity.*;
 import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.exception.MinimumOneMonthPeriodException;
 import com.iffat.enigma.exception.StallAlreadyStoredException;
+import com.iffat.enigma.mapper.StallMapper;
 import com.iffat.enigma.mapper.StorageTransactionMapper;
 import com.iffat.enigma.repository.StorageTransactionRepository;
-import com.iffat.enigma.service.PaymentService;
-import com.iffat.enigma.service.StallService;
-import com.iffat.enigma.service.StorageLocationService;
-import com.iffat.enigma.service.StorageTransactionService;
+import com.iffat.enigma.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,6 +30,7 @@ import java.util.stream.Collectors;
 public class StorageTransactionServiceImpl implements StorageTransactionService {
 
 	private final StorageTransactionRepository storageTransactionRepository;
+	private final MerchantService merchantService;
 	private final StallService stallService;
 	private final StorageLocationService storageLocationService;
 	private final PaymentService paymentService;
@@ -74,11 +69,6 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 	}
 
 	@Override
-	public StorageTransactionResponse getTransactionById(String transactionId) {
-		return StorageTransactionMapper.toDto(getEntityById(transactionId));
-	}
-
-	@Override
 	public List<StorageTransactionResponse> getTransactionByStallIds(List<String> stallIds) {
 		List<StorageTransaction> storageTransactions = storageTransactionRepository.findAllByStallIdIn(stallIds);
 		return storageTransactions.stream()
@@ -87,19 +77,44 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 	}
 
 	@Override
-	public Long getActiveStallByStatus(Status status) {
-		return storageTransactionRepository.findActiveStall(status);
+	public List<StorageTransactionResponse> getStorageAndPaymentByMerchant(String merchantId) {
+		Merchant merchant = merchantService.getEntityById(merchantId);
+
+		List<StallResponse> stallDto = stallService.getStallByMerchant(merchant);
+		List<String> stallIds = stallDto.stream()
+				.map(StallMapper::toEntity)
+				.toList()
+				.stream().map(Stall::getId)
+				.toList();
+
+		return getTransactionByStallIds(stallIds);
 	}
 
 	@Override
-	public Long getAvailableCapacity(String storageLocationId) {
-		return storageTransactionRepository.countLocationCapacityAvailable(storageLocationId);
+	public LocationCapacityResponse getAvailableCapacityByLocation(String storageLocationId) {
+		StorageLocation storageLocation = storageLocationService.getEntityById(storageLocationId);
+		Long availableCapacity = storageTransactionRepository.countLocationCapacityAvailable(storageLocation.getId());
+		return LocationCapacityResponse.builder()
+				.locationId(storageLocation.getId())
+				.locationName(storageLocation.getName())
+				.totalCapacity(storageLocation.getCapacity())
+				.occupied(storageLocation.getCapacity() - availableCapacity.intValue())
+				.available(availableCapacity.intValue())
+				.build();
+	}
+
+	@Override
+	public ActiveStallCountResponse activeStallCountByPaid(Status status) {
+		Long activeStall = storageTransactionRepository.findActiveStall(status);
+		return ActiveStallCountResponse.builder()
+				.activeStallCount(activeStall)
+				.build();
 	}
 
 	@Override
 	public StorageTransaction getEntityById(String id) {
 		return storageTransactionRepository.findById(id)
-				.orElseThrow(() -> new ApiNotFoundException("Storage Transaction","id" , id));;
+				.orElseThrow(() -> new ApiNotFoundException(id, "id", "Storage Transaction"));
 	}
 
 	private PaymentResponse savePaymentPending(StorageTransaction savedStorageTransaction) {
@@ -116,6 +131,7 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 
 	/**
 	 * menentukan jangka waktu nya minimal 1 bulan
+	 *
 	 * @param startDate
 	 * @param endDate
 	 * @return jika 1 bulan mengembalikan true jika tidak false
