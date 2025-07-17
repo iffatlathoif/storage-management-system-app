@@ -13,6 +13,6 @@ public class MerchantRequest {
 	@NotBlank(message = "Name cannot be empty or null")
 	private String name;
 	@NotBlank(message = "Phone cannot be empty or null")
-	@Pattern(regexp = "^(\\\\+62|62|0)8[1-9][0-9]{6,9}$", message = "Phone number must start with +62, 62, or 0 and follow Indonesian mobile number format.")
+	@Pattern(regexp = "\\d{8,12}", message = "Phone number must be numeric and contain between 8 and 12 digits")
 	private String phone;
 }

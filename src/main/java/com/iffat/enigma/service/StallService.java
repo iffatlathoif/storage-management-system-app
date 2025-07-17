@@ -12,7 +12,6 @@ public interface StallService {
 	// dto
 	StallResponse createByMerchantId(StallRequest stallRequest);
 	List<StallResponse> getAllStall(String merchantId);
-	StallResponse getStallById(String stallId);
 	List<StallResponse> getStallByMerchant(Merchant merchant);
 	Page<StallResponse> getAllStall(int page, int size);
 	// entity

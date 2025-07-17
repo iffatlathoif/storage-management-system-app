@@ -14,6 +14,5 @@ public class StallRequest {
 	private String merchantId;
 	@NotBlank(message = "Name cannot be empty or null")
 	private String name;
-	@NotBlank(message = "Size cannot be empty or null")
 	private Size size;
 }

@@ -32,7 +32,7 @@ public class StorageTransactionController {
 	}
 
 	@PutMapping("{id}/pay")
-	public ResponseEntity<ApiResponse<PaymentResponse>> completePayment(@PathVariable("id") String storageTransactionId, @RequestBody PaymentRequest request) {
+	public ResponseEntity<ApiResponse<PaymentResponse>> completePayment(@PathVariable("id") String storageTransactionId, @Valid @RequestBody PaymentRequest request) {
 		PaymentResponse paymentResponse = paymentService.completePayment(storageTransactionId, request);
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(ApiResponse.<PaymentResponse>builder()

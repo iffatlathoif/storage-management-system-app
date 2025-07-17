@@ -46,11 +46,6 @@ public class StallServiceImpl implements StallService {
 	}
 
 	@Override
-	public StallResponse getStallById(String stallId) {
-		return StallMapper.toDto(getEntityById(stallId));
-	}
-
-	@Override
 	public List<StallResponse> getStallByMerchant(Merchant merchant) {
 		List<Stall> stalls = stallRepository.findByMerchant(merchant);
 		return StallMapper.toDtoList(stalls);

@@ -5,6 +5,7 @@ import com.iffat.enigma.dto.request.StallRequest;
 import com.iffat.enigma.dto.response.PagingResponse;
 import com.iffat.enigma.dto.response.StallResponse;
 import com.iffat.enigma.service.StallService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -21,7 +22,7 @@ public class StallController {
 	private final StallService stallService;
 
 	@PostMapping
-	public ResponseEntity<ApiResponse<StallResponse>> createStall(@RequestBody StallRequest request) {
+	public ResponseEntity<ApiResponse<StallResponse>> createStall(@Valid @RequestBody StallRequest request) {
 		StallResponse stallResponse = stallService.createByMerchantId(request);
 		return ResponseEntity.status(HttpStatus.CREATED)
 				.body(ApiResponse.<StallResponse>builder()
