@@ -1,14 +1,11 @@
 package com.iffat.enigma.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iffat.enigma.constants.Constants;
+import com.iffat.enigma.security.JwtUtils;
 import com.iffat.enigma.util.TestUtil;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,19 +17,29 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class StallControllerTest {
+public class StallControllerTest {
 
 	@Autowired
 	private MockMvc mockMvc;
 	@Autowired
 	private ObjectMapper objectMapper;
 	private static String merchantId;
+	@Autowired
+	private JwtUtils jwtUtils;
+	private static String token;
+
+	@BeforeEach
+	void setUp() {
+		token = "Bearer " + jwtUtils.generateTokenFromUsername("iffat");
+	}
 
 	/**
 	 * Mendaftarkan gerobak baru milik pedagang
@@ -48,6 +55,7 @@ class StallControllerTest {
 		request.put("phone", phone);
 
 		mockMvc.perform(post("/api/v1/merchants")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -71,6 +79,7 @@ class StallControllerTest {
 		request.put("name", "stall A");
 		request.put("size", "SMALL");
 		mockMvc.perform(post("/api/v1/stalls", merchantId)
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -90,6 +99,7 @@ class StallControllerTest {
 		String page = Constants.PAGE_NUMBER;
 		String size = Constants.PAGE_SIZE;
 		mockMvc.perform(get("/api/v1/stalls")
+						.header(AUTHORIZATION, token)
 						.param("page", page)
 						.param("size", size)
 						.contentType(MediaType.APPLICATION_JSON))
@@ -114,6 +124,7 @@ class StallControllerTest {
 		request.put("name", "stall A");
 		request.put("size", "SMAL");
 		mockMvc.perform(post("/api/v1/stalls", merchantId)
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))

@@ -3,12 +3,10 @@ package com.iffat.enigma.controller;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iffat.enigma.constants.Constants;
+import com.iffat.enigma.security.JwtUtils;
 import com.iffat.enigma.util.TestUtil;
 import org.apache.tomcat.util.http.parser.TE;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -28,19 +27,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class MerchantControllerTest {
+public class MerchantControllerTest {
 
 	@Autowired
 	private MockMvc mockMvc;
 	@Autowired
 	private ObjectMapper objectMapper;
+	@Autowired
+	private JwtUtils jwtUtils;
 	private static String merchantId;
+	private static String token;
+
+	@BeforeEach
+	void setUp() {
+		token = "Bearer " + jwtUtils.generateTokenFromUsername("iffat");
+	}
 
 	/**
 	 * Menambahkan data pedagang baru
 	 * Melihat daftar dan detail pedagang
 	 * Melihat semua pedagang
 	 */
+
+
 	@Order(1)
 	@Test
 	void testCreateMerchant() throws Exception {
@@ -50,6 +59,7 @@ class MerchantControllerTest {
 		request.put("phone", phone);
 
 		mockMvc.perform(post("/api/v1/merchants")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -70,6 +80,7 @@ class MerchantControllerTest {
 		Map<String, Object> request = new HashMap<>();
 
 		mockMvc.perform(post("/api/v1/merchants")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.accept(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(request))
@@ -94,6 +105,7 @@ class MerchantControllerTest {
 		request.put("phone", Constants.MERCHANT_PHONE);
 
 		mockMvc.perform(post("/api/v1/merchants")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON_VALUE)
 						.accept(MediaType.APPLICATION_JSON_VALUE)
 						.content(objectMapper.writeValueAsString(request))
@@ -116,6 +128,7 @@ class MerchantControllerTest {
 		String size = Constants.PAGE_SIZE;
 
 		mockMvc.perform(get("/api/v1/merchants")
+						.header(AUTHORIZATION, token)
 						.param("page", page)
 						.param("size", size)
 						.accept(MediaType.APPLICATION_JSON_VALUE))
@@ -135,7 +148,8 @@ class MerchantControllerTest {
 	@Order(5)
 	@Test
 	public void testGetMerchantById() throws Exception {
-		mockMvc.perform(get("/api/v1/merchants/" + "333d8261-f9d7-4a7d-b6a7-e36803ee9654").accept(MediaType.APPLICATION_JSON_VALUE))
+		mockMvc.perform(get("/api/v1/merchants/" + "333d8261-f9d7-4a7d-b6a7-e36803ee9654").accept(MediaType.APPLICATION_JSON_VALUE)
+						.header(AUTHORIZATION, token))
 				.andExpectAll(status().isOk())
 				.andDo(result -> {
 					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
@@ -147,11 +161,11 @@ class MerchantControllerTest {
 	}
 
 
-
 	@Test
 	void testGetStallByMerchantId() throws Exception {
 		merchantId = merchantId == null ? Constants.MERCHANT_ID : merchantId;
 		mockMvc.perform(get("/api/v1/merchants/{merchantId}/stalls", merchantId)
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON))
 				.andExpectAll(status().isOk())
 				.andDo(result -> {

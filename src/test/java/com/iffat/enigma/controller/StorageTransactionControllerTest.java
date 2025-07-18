@@ -4,30 +4,28 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iffat.enigma.constants.Constants;
 import com.iffat.enigma.enumeration.Size;
+import com.iffat.enigma.security.JwtUtils;
 import com.iffat.enigma.util.TestUtil;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class StorageTransactionControllerTest {
+public class StorageTransactionControllerTest {
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -38,6 +36,14 @@ class StorageTransactionControllerTest {
 	private static String stallLargeId;
 	private static String locationId;
 	private static String transactionId;
+	@Autowired
+	private JwtUtils jwtUtils;
+	private static String token;
+
+	@BeforeEach
+	void setUp() {
+		token = "Bearer " + jwtUtils.generateTokenFromUsername("iffat");
+	}
 
 	@Order(1)
 	@Test
@@ -48,6 +54,7 @@ class StorageTransactionControllerTest {
 		request.put("phone", phone);
 
 		mockMvc.perform(post("/api/v1/merchants")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -71,6 +78,7 @@ class StorageTransactionControllerTest {
 		request.put("name", "stall A");
 		request.put("size", "SMALL");
 		mockMvc.perform(post("/api/v1/stalls", merchantId)
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -94,6 +102,7 @@ class StorageTransactionControllerTest {
 		request.put("name", "stall B");
 		request.put("size", "LARGE");
 		mockMvc.perform(post("/api/v1/stalls", merchantId)
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -118,6 +127,7 @@ class StorageTransactionControllerTest {
 		request.put("closeTime", "17:00");
 
 		mockMvc.perform(post("/api/v1/storage-locations")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -152,6 +162,7 @@ class StorageTransactionControllerTest {
 		request.put("endDate", Constants.NEXT_MONTH);
 
 		mockMvc.perform(post("/api/v1/storage-transactions")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -180,6 +191,7 @@ class StorageTransactionControllerTest {
 		request.put("endDate", Constants.NEXT_MONTH);
 
 		mockMvc.perform(post("/api/v1/storage-transactions")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -207,6 +219,7 @@ class StorageTransactionControllerTest {
 		request.put("endDate", Constants.NEXT_MONTH_MIN_DAYS);
 
 		mockMvc.perform(post("/api/v1/storage-transactions")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -237,6 +250,7 @@ class StorageTransactionControllerTest {
 		request.put("endDate", Constants.NEXT_MONTH);
 
 		mockMvc.perform(post("/api/v1/storage-transactions")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -259,6 +273,7 @@ class StorageTransactionControllerTest {
 		request.put("paymentMethod", "CASH");
 
 		mockMvc.perform(put("/api/v1/storage-transactions/{transactionId}/pay", transactionId)
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.accept(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(request))
@@ -275,6 +290,7 @@ class StorageTransactionControllerTest {
 	@Test
 	void testGetPaymentAndTransactionByMerchant() throws Exception {
 		mockMvc.perform(get("/api/v1/storage-transactions/storage-history")
+						.header(AUTHORIZATION, token)
 						.queryParam("merchantId", merchantId)
 						.contentType(MediaType.APPLICATION_JSON)
 				).andExpectAll(status().isOk())
@@ -293,6 +309,7 @@ class StorageTransactionControllerTest {
 	@Test
 	void testGetCapacityAvailable() throws Exception {
 		mockMvc.perform(get("/api/v1/storage-transactions/storage-locations/{id}/capacity", locationId)
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 				).andExpectAll(status().isOk())
 				.andDo(result -> {
@@ -308,6 +325,7 @@ class StorageTransactionControllerTest {
 	@Test
 	void testGetActiveStall() throws Exception {
 		mockMvc.perform(get("/api/v1/storage-transactions/active-stalls")
+						.header(AUTHORIZATION, token)
 						.contentType(MediaType.APPLICATION_JSON)
 				).andExpectAll(status().isOk())
 				.andDo(result -> {
