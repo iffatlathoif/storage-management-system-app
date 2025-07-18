@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iffat.enigma.constants.Constants;
 import com.iffat.enigma.util.TestUtil;
+import org.apache.tomcat.util.http.parser.TE;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -43,9 +44,10 @@ class MerchantControllerTest {
 	@Order(1)
 	@Test
 	void testCreateMerchant() throws Exception {
+		String phone = TestUtil.generateRandomNumberWithLength(8, 12);
 		Map<String, Object> request = new HashMap<>();
 		request.put("name", Constants.MERCHANT_NAME);
-		request.put("phone", Constants.MERCHANT_PHONE);
+		request.put("phone", phone);
 
 		mockMvc.perform(post("/api/v1/merchants")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -79,7 +81,8 @@ class MerchantControllerTest {
 					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
 					assertNotNull(mapResponse.get("errors"));
 					assertNull(data);
-					assertEquals("Phone cannot be empty or null, Name cannot be empty or null", mapResponse.get("errors"));
+					assertTrue(mapResponse.get("errors").toString().contains("Name cannot be empty or null"));
+					assertTrue(mapResponse.get("errors").toString().contains("Phone cannot be empty or null"));
 				});
 	}
 

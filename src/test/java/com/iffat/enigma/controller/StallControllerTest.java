@@ -1,5 +1,6 @@
 package com.iffat.enigma.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iffat.enigma.constants.Constants;
@@ -42,8 +43,9 @@ class StallControllerTest {
 	@Test
 	void testCreateMerchant() throws Exception {
 		Map<String, Object> request = new HashMap<>();
+		String phone = TestUtil.generateRandomNumberWithLength(8, 12);
 		request.put("name", Constants.MERCHANT_NAME);
-		request.put("phone", Constants.MERCHANT_PHONE);
+		request.put("phone", phone);
 
 		mockMvc.perform(post("/api/v1/merchants")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -104,7 +106,26 @@ class StallControllerTest {
 	}
 
 	@Test
-	void testCreateStallInvalidSize() {
+	void testCreateStallInvalidSizeBadRequest() throws Exception {
 		// TODO: Size SMALL and LARGE
+		Map<String, Object> request = new HashMap<>();
+		merchantId = merchantId == null ? Constants.MERCHANT_ID : merchantId;
+		request.put("merchantId", merchantId);
+		request.put("name", "stall A");
+		request.put("size", "SMAL");
+		mockMvc.perform(post("/api/v1/stalls", merchantId)
+						.contentType(MediaType.APPLICATION_JSON)
+						.accept(MediaType.APPLICATION_JSON)
+						.content(objectMapper.writeValueAsString(request))
+				).andExpectAll(status().isBadRequest())
+				.andDo(result -> {
+					String jsonString = result.getResponse().getContentAsString();
+					Map<String, Object> mapResponse = objectMapper.readValue(jsonString, new TypeReference<>() {
+					});
+					Map<String, Object> data = (Map<String, Object>) mapResponse.get("data");
+					assertNull(data);
+					assertNotNull(mapResponse.get("errors"));
+					assertEquals("Invalid enum value: 'SMAL'. Allowed: SMALL, LARGE", mapResponse.get("errors"));
+				});
 	}
 }

@@ -16,4 +16,17 @@ public class TestUtil {
 		assertNull(response.get("errors"));
 		return (Map<String, Object>) response.get("data");
 	}
+
+	public static String generateRandomNumberWithLength(int minLength, int maxLength) {
+		int length = (int) (Math.random() * (maxLength - minLength + 1)) + minLength;
+
+		StringBuilder sb = new StringBuilder();
+		sb.append((int) (Math.random() * 9) + 1);
+
+		for (int i = 1; i < length; i++) {
+			sb.append((int) (Math.random() * 10));
+		}
+
+		return sb.toString(); //
+	}
 }

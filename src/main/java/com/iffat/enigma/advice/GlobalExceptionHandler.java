@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,11 +31,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@Override
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 		List<String> messages = new ArrayList<>();
+
 		List<FieldError> fieldErrors = exception.getBindingResult().getFieldErrors();
 		messages.addAll(fieldErrors.stream().map(FieldError::getDefaultMessage).toList());
+
 		List<ObjectError> globalErrors = exception.getBindingResult().getGlobalErrors();
 		messages.addAll(globalErrors.stream().map(ObjectError::getDefaultMessage).toList());
+
 		String message = messages.stream().collect(Collectors.joining(", "));
+
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.builder()
 						.errors(message)
@@ -101,12 +106,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			return "Invalid enum value: '" + value + "'. Allowed: " + String.join(", ", getEnumValues(targetType));
 		} else if (targetType.equals(LocalTime.class)) {
 			return "Invalid time format: '" + value + "'. Expected format: HH:mm (e.g., 09:30)";
+		} else if (targetType.equals(LocalDate.class)) {
+			return "Invalid time format: '" + value + "'. Expected format: yyyy-MM-dd (e.g., 2025-07-31)";
 		}
 		return exception.getMessage();
 	}
 
 	/**
 	 * Mengambil nilai enumConstant dari enumType kemudian di masukan ke dalam array of string
+	 *
 	 * @param enumType
 	 * @return array of string dari enum yang salah yang terjadi invalidFormatException
 	 */

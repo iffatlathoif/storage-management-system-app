@@ -7,6 +7,7 @@ import com.iffat.enigma.enumeration.Status;
 import com.iffat.enigma.exception.ApiNotFoundException;
 import com.iffat.enigma.exception.MinimumOneMonthPeriodException;
 import com.iffat.enigma.exception.StallAlreadyStoredException;
+import com.iffat.enigma.exception.StorageLocationCapacityExceededException;
 import com.iffat.enigma.mapper.StallMapper;
 import com.iffat.enigma.mapper.StorageTransactionMapper;
 import com.iffat.enigma.repository.StorageTransactionRepository;
@@ -41,16 +42,19 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 		Stall stall = stallService.getEntityById(request.getStallId());
 		StorageLocation storageLocation = storageLocationService.getEntityById(request.getStorageLocationId());
 
-		Optional<StorageTransaction> storageTransactionDB = storageTransactionRepository.findByStallIdAndActive(stall.getId());
-		if (storageTransactionDB.isPresent()) {
-			throw new StallAlreadyStoredException();
-		}
-
 		StorageTransaction storageTransaction = StorageTransactionMapper.toEntity(request, stall, storageLocation);
 		LocalDate startDate = storageTransaction.getStartDate();
 		LocalDate endDate = storageTransaction.getEndDate();
 		if (!isValidRangeDate(startDate, endDate)) {
 			throw new MinimumOneMonthPeriodException();
+		}
+
+		storageTransactionRepository.findByStallIdAndActive(stall.getId())
+				.ifPresent(t -> { throw new StallAlreadyStoredException(); });
+
+		LocationCapacityResponse availableCapacityByLocation = getAvailableCapacityByLocation(storageLocation.getId());
+		if (availableCapacityByLocation.getAvailable() <= 0) {
+			throw new StorageLocationCapacityExceededException();
 		}
 
 		String price = stall.getSize().getPrice();
@@ -98,8 +102,8 @@ public class StorageTransactionServiceImpl implements StorageTransactionService 
 				.locationId(storageLocation.getId())
 				.locationName(storageLocation.getName())
 				.totalCapacity(storageLocation.getCapacity())
-				.occupied(storageLocation.getCapacity() - availableCapacity.intValue())
-				.available(availableCapacity.intValue())
+				.occupied(availableCapacity.intValue())
+				.available(storageLocation.getCapacity() - availableCapacity.intValue())
 				.build();
 	}
 

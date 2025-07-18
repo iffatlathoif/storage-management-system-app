@@ -50,10 +50,12 @@ public class StorageTransactionController {
 	}
 
 	@GetMapping("/storage-locations/{id}/capacity")
-	public ResponseEntity<LocationCapacityResponse> getCapacityAvailable(@PathVariable String id) {
+	public ResponseEntity<ApiResponse<LocationCapacityResponse>> getCapacityAvailable(@PathVariable String id) {
 		LocationCapacityResponse availableCapacityByLocationDto = storageTransactionService.getAvailableCapacityByLocation(id);
 		return ResponseEntity.status(HttpStatus.OK)
-				.body(availableCapacityByLocationDto);
+				.body(ApiResponse.<LocationCapacityResponse>builder()
+						.data(availableCapacityByLocationDto)
+						.build());
 	}
 
 	@GetMapping("/active-stalls")

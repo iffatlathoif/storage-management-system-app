@@ -15,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,8 +43,9 @@ class StorageTransactionControllerTest {
 	@Test
 	void testCreateMerchant() throws Exception {
 		Map<String, Object> request = new HashMap<>();
+		String phone = TestUtil.generateRandomNumberWithLength(8, 12);
 		request.put("name", Constants.MERCHANT_NAME);
-		request.put("phone", Constants.MERCHANT_PHONE);
+		request.put("phone", phone);
 
 		mockMvc.perform(post("/api/v1/merchants")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -146,8 +148,8 @@ class StorageTransactionControllerTest {
 		Map<String, Object> request = new HashMap<>();
 		request.put("stallId", stallSmallId);
 		request.put("storageLocationId", locationId);
-		request.put("startDate", "2025-07-14");
-		request.put("endDate", "2025-08-14");
+		request.put("startDate", Constants.CURRENT_DATE);
+		request.put("endDate", Constants.NEXT_MONTH);
 
 		mockMvc.perform(post("/api/v1/storage-transactions")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -174,8 +176,8 @@ class StorageTransactionControllerTest {
 		Map<String, Object> request = new HashMap<>();
 		request.put("stallId", stallLargeId);
 		request.put("storageLocationId", locationId);
-		request.put("startDate", "2025-07-14");
-		request.put("endDate", "2025-08-14");
+		request.put("startDate", Constants.CURRENT_DATE);
+		request.put("endDate", Constants.NEXT_MONTH);
 
 		mockMvc.perform(post("/api/v1/storage-transactions")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -201,8 +203,8 @@ class StorageTransactionControllerTest {
 		Map<String, Object> request = new HashMap<>();
 		request.put("stallId", stallLargeId);
 		request.put("storageLocationId", locationId);
-		request.put("startDate", "2025-07-16");
-		request.put("endDate", "2025-08-14");
+		request.put("startDate", Constants.CURRENT_DATE);
+		request.put("endDate", Constants.NEXT_MONTH_MIN_DAYS);
 
 		mockMvc.perform(post("/api/v1/storage-transactions")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -231,8 +233,8 @@ class StorageTransactionControllerTest {
 		Map<String, Object> request = new HashMap<>();
 		request.put("stallId", stallLargeId);
 		request.put("storageLocationId", locationId);
-		request.put("startDate", "2025-07-14");
-		request.put("endDate", "2025-08-14");
+		request.put("startDate", Constants.CURRENT_DATE);
+		request.put("endDate", Constants.NEXT_MONTH);
 
 		mockMvc.perform(post("/api/v1/storage-transactions")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -269,6 +271,7 @@ class StorageTransactionControllerTest {
 				});
 	}
 
+	@Order(10)
 	@Test
 	void testGetPaymentAndTransactionByMerchant() throws Exception {
 		mockMvc.perform(get("/api/v1/storage-transactions/storage-history")
@@ -284,5 +287,33 @@ class StorageTransactionControllerTest {
 					assertNotNull(data);
 				});
 
+	}
+
+	@Order(11)
+	@Test
+	void testGetCapacityAvailable() throws Exception {
+		mockMvc.perform(get("/api/v1/storage-transactions/storage-locations/{id}/capacity", locationId)
+						.contentType(MediaType.APPLICATION_JSON)
+				).andExpectAll(status().isOk())
+				.andDo(result -> {
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+					assertNotNull(data);
+
+					assertEquals(5, data.get("totalCapacity"));
+					assertEquals(2, data.get("occupied"));
+				});
+
+	}
+
+	@Test
+	void testGetActiveStall() throws Exception {
+		mockMvc.perform(get("/api/v1/storage-transactions/active-stalls")
+						.contentType(MediaType.APPLICATION_JSON)
+				).andExpectAll(status().isOk())
+				.andDo(result -> {
+					Map<String, Object> data = TestUtil.extractData(result, objectMapper);
+					assertNotNull(data);
+					assertTrue((Integer) (data.get("activeStallCount")) > 0);
+				});
 	}
 }
